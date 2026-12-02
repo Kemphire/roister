@@ -1,5 +1,10 @@
-
 @import "tailwindcss";
+
+@theme {
+  --color-primary: #1651e8;
+  --color-primary-hover: #1244c4;
+  --color-primary-foreground: #ffffff;
+}
 
 * {
   box-sizing: border-box;
@@ -14,4 +19,3 @@ body,
 body {
   margin: 0;
 }
-

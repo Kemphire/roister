@@ -21,8 +21,18 @@
         devShells.default = pkgs.mkShell {
           packages = with pkgs; [
             nodejs_26
-	    pnpm_12
+            pnpm_12
           ];
+
+          shellHook = ''
+            export PNPM_HOME="$HOME/.local/share/pnpm"
+            export PATH="$PNPM_HOME/bin:$PATH"
+
+            mkdir -p "$PNPM_HOME/bin"
+
+            pnpm config set global-bin-dir "$PNPM_HOME/bin"
+            pnpm config set global-dir "$PNPM_HOME/global"
+          '';
         };
       }
     );
