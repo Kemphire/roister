@@ -13,7 +13,7 @@ export function SignupForm() {
 	const form = useForm(
 		getSignupFormOptions({
 			onSuccess: () => {
-				void navigate({ to: "/" });
+				void navigate({ to: "/dashboard" });
 			},
 			onError: setServerError,
 		}),
@@ -72,7 +72,11 @@ export function SignupForm() {
 				selector={(state) => [state.canSubmit, state.isSubmitting]}
 			>
 				{([canSubmit, isSubmitting]) => (
-					<Button type="submit" disabled={!canSubmit || isSubmitting}>
+					<Button
+						type="submit"
+						disabled={!canSubmit || isSubmitting}
+						className="w-full"
+					>
 						{isSubmitting ? "Creating account…" : "Create account"}
 					</Button>
 				)}

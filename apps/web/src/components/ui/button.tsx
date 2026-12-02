@@ -13,7 +13,7 @@ export function Button({
 	return (
 		<button
 			className={cn(
-				"inline-flex h-9 w-full items-center justify-center rounded-md px-4 text-sm font-medium transition-colors",
+				"inline-flex h-9 items-center justify-center rounded-md px-4 text-sm font-medium transition-colors",
 				"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
 				"disabled:pointer-events-none disabled:opacity-50",
 				variant === "default" &&

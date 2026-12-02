@@ -13,7 +13,7 @@ export function LoginForm() {
 	const form = useForm(
 		getLoginFormOptions({
 			onSuccess: () => {
-				void navigate({ to: "/" });
+				void navigate({ to: "/dashboard" });
 			},
 			onError: setServerError,
 		}),
@@ -61,7 +61,11 @@ export function LoginForm() {
 				selector={(state) => [state.canSubmit, state.isSubmitting]}
 			>
 				{([canSubmit, isSubmitting]) => (
-					<Button type="submit" disabled={!canSubmit || isSubmitting}>
+					<Button
+						type="submit"
+						disabled={!canSubmit || isSubmitting}
+						className="w-full"
+					>
 						{isSubmitting ? "Logging in…" : "Log in"}
 					</Button>
 				)}

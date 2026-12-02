@@ -7,7 +7,7 @@ export const Route = createFileRoute("/signup")({
 	beforeLoad: async () => {
 		const user = await getSession();
 		if (user) {
-			throw redirect({ to: "/" });
+			throw redirect({ to: "/dashboard" });
 		}
 	},
 	component: SignupPage,
