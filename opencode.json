@@ -1,0 +1,13 @@
+{
+	"$schema": "https://opencode.ai/config.json",
+	"mcp": {
+		"shadcn": {
+			"type": "local",
+			"command": [
+				"/home/hitmonlee/Projects/roister/node_modules/.bin/shadcn",
+				"mcp"
+			],
+			"enabled": true
+		}
+	}
+}

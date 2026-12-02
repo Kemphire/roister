@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "a6f0fabf-1038-4193-b478-aade078d132d",
+  "prevIds": [
+    "fa5fc891-cd6b-4537-b5e1-500938686bd5"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "refresh_tokens",
+        "revokedAt"
+      ],
+      "writes": [
+        "s|col|public.refresh_tokens.revokedAt",
+        "n|col|public.refresh_tokens.revokedAt",
+        "e|col|public.refresh_tokens.revokedAt"
+      ],
+      "reads": [
+        "n|tbl|public.refresh_tokens",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "refresh_tokens",
+        "name": "revokedAt",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

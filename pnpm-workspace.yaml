@@ -1,0 +1,18 @@
+packages:
+  - apps/*
+allowBuilds:
+  argon2: true
+  core-js: false
+  esbuild: false
+permissions:
+  '@tanstack/devtools-vite':
+    skills: true
+  '@tanstack/react-router':
+    skills: false
+  '@tanstack/router-plugin':
+    skills: true
+  drizzle-kit:
+    skills: true
+skills:
+  dirs:
+    - .agent/skills
