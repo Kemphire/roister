@@ -58,6 +58,8 @@ const app = new Hono()
 			userId: user.id,
 			status: "pending",
 			metadata: null,
+			icpFile: form.icpFile,
+			leadsFile: form.leadsFile
 		});
 
 		return c.json(campaign, 201);

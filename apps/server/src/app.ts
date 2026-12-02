@@ -1,9 +1,10 @@
 import { Hono } from "hono";
+import { cors } from "hono/cors";
 import { logger } from "hono/logger";
+import { env } from "./config.js";
 import { handleError } from "./error.js";
 import authRouter from "./lib/auth/route.js";
-import { cors } from "hono/cors";
-import { env } from "./config.js";
+import campaignRouter from "./lib/campaign/route.js";
 
 export const app = new Hono()
 	.use(logger())
@@ -18,7 +19,8 @@ export const app = new Hono()
 	.get("/", (c) => {
 		return c.text("Hello Hono!");
 	})
-	.route("/auth", authRouter);
+	.route("/auth", authRouter)
+	.route("/campaigns", campaignRouter);
 
 app.onError(handleError);
 
