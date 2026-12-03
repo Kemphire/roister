@@ -19,7 +19,7 @@
         },
         "api/icp-doc.ts": {
           "experimentalTriggers": [{ "type": "queue/v2beta", "topic": "icp-doc-process" }],
-          "maxDuration": 600,
+          "maxDuration": 300,
           "memory": 2048
         },
         "api/leads-csv.ts": {
