@@ -1,0 +1,14 @@
+{
+  "name": "@roister/worker",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "job": "tsx scripts/run-job.ts"
+  },
+  "dependencies": { "@vercel/queue": "^0.11.1" },
+  "devDependencies": {
+    "@types/node": "^26.1.1",
+    "tsx": "^4.23.0",
+    "typescript": "^7.0.2"
+  }
+}

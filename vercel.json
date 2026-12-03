@@ -9,6 +9,15 @@
       "root": "apps/server",
       "entrypoint": "src/index.ts",
       "installCommand": "pnpm install"
+    },
+    "worker": {
+      "root": "apps/worker",
+      "installCommand": "pnpm install",
+      "functions": {
+        "api/hello.ts": {
+          "experimentalTriggers": [{ "type": "queue/v2beta", "topic": "hello" }]
+        }
+      }
     }
   },
   "rewrites": [
