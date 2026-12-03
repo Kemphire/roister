@@ -13,6 +13,7 @@
     "worker": {
       "root": "apps/worker",
       "installCommand": "pnpm install",
+      "framework": "node",
       "functions": {
         "api/hello.ts": {
           "experimentalTriggers": [{ "type": "queue/v2beta", "topic": "hello" }]
