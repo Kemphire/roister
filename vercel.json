@@ -2,11 +2,13 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "services": {
     "web": {
-      "root": "apps/web"
+      "root": "apps/web",
+      "installCommand": "pnpm install"
     },
     "server": {
       "root": "apps/server",
-      "entrypoint": "src/index.ts"
+      "entrypoint": "src/index.ts",
+      "installCommand": "pnpm install"
     }
   },
   "rewrites": [

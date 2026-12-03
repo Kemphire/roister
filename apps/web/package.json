@@ -51,5 +51,7 @@
       "esbuild",
       "lightningcss"
     ]
-  }
+  },
+  "packageManager": "pnpm@12.25.1"
+
 }
