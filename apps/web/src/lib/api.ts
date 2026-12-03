@@ -8,4 +8,4 @@ export const api = hc<AppType>(config.apiUrl, {
 			...init,
 			credentials: "include",
 		}),
-});
+}).api;
