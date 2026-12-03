@@ -1,16 +1,16 @@
-import { and, eq, isNull } from "drizzle-orm";
-import type { DBExecutor } from "../../db/index";
+import type { DBExecutor } from "@db";
 import {
 	type Campaign,
 	type CampaignInput,
 	campaignsTable,
-} from "../../db/schema/campaign";
+} from "@db/schema/campaign";
 import {
 	type IcpDocInput,
 	icpDocsTable,
 	type LeadDocInput,
 	leadsDocs,
-} from "../../db/schema/docs";
+} from "@db/schema/docs";
+import { and, eq, isNull } from "drizzle-orm";
 import { NotFoundError } from "../../error";
 
 export async function getCampaigns(

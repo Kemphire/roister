@@ -1,4 +1,4 @@
-import type { LeadDocMetadata } from "@server/db/schema/docs";
+import type { LeadDocMetadata } from "@db/schema/docs";
 import { updateLeadDoc } from "../repo/docs";
 import type { RequiredColumn } from "./header";
 

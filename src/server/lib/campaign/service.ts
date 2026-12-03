@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { put } from "@vercel/blob";
-import { db } from "../../db/index";
+import { db } from "@db";
 import {
 	type Campaign,
 	campaignSteps,
 	campaignStepsEnum,
-} from "../../db/schema/campaign";
-import type { IcpDoc, LeadDoc } from "../../db/schema/docs";
+} from "@db/schema/campaign";
+import type { IcpDoc, LeadDoc } from "@db/schema/docs";
+import { put } from "@vercel/blob";
 import {
 	createIcpFile as createIcpFileRepo,
 	createLeadCsvFile as createLeadCsvFileRepo,

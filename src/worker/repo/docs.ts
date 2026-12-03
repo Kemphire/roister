@@ -1,3 +1,4 @@
+import { db } from "@db";
 import {
 	type IcpDoc,
 	type IcpDocInput,
@@ -5,9 +6,8 @@ import {
 	type LeadDoc,
 	type LeadDocInput,
 	leadsDocs,
-} from "@server/db/schema/docs";
+} from "@db/schema/docs";
 import { and, eq, isNull } from "drizzle-orm";
-import { db } from "../db/index";
 
 export async function getIcpDoc(id: string): Promise<IcpDoc | undefined> {
 	const [doc] = await db

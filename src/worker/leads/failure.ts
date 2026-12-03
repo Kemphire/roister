@@ -1,4 +1,4 @@
-import type { LeadDocMetadata } from "@server/db/schema/docs";
+import type { LeadDocMetadata } from "@db/schema/docs";
 import { logger } from "../logger";
 import { markLeadDocFailed } from "./doc-state";
 import { failImportStep } from "./step-state";

@@ -1,4 +1,4 @@
-import type { Campaign } from "@server/db/schema/campaign";
+import type { Campaign } from "@db/schema/campaign";
 import { api } from "@/lib/api";
 
 export class ApiError extends Error {

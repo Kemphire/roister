@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { db } from "@db";
 import { env } from "../../config";
-import { db } from "../../db/index";
 import { UnauthorizedError } from "../../error";
 import type { LoginInput, RefreshInput, SignupInput } from "./dto";
 import {

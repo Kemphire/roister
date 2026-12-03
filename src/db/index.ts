@@ -1,10 +1,10 @@
 import { Pool } from "@neondatabase/serverless";
+import { env } from "@server/config";
 import { drizzle } from "drizzle-orm/neon-serverless";
-import { env } from "../config";
 
 const pool = new Pool({
 	max: 5,
-	connectionString: env.databaseUrl,
+	connectionString: env.dbUrl,
 });
 
 export const db = drizzle({ client: pool });

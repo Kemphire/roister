@@ -1,11 +1,11 @@
+import { db } from "@db";
 import {
 	type CampaignStepInput,
 	type CampaignStepKey,
 	campaignSteps,
 	campaignStepsEnum,
-} from "@server/db/schema/campaign";
+} from "@db/schema/campaign";
 import { and, eq, sql } from "drizzle-orm";
-import { db } from "../db/index";
 
 export const validStepKeys: readonly CampaignStepKey[] =
 	campaignStepsEnum.enumValues;

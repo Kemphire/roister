@@ -1,4 +1,4 @@
-import type { IcpDocMetadata } from "@server/db/schema/docs";
+import type { IcpDocMetadata } from "@db/schema/docs";
 import { updateIcpDoc } from "../repo/docs";
 
 export async function markIcpDocProcessing(id: string): Promise<void> {

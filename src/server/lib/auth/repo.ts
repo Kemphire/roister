@@ -1,5 +1,4 @@
-import { eq } from "drizzle-orm";
-import type { DBExecutor } from "../../db/index";
+import type { DBExecutor } from "@db";
 import {
 	type RefreshToken,
 	type RefreshTokenInput,
@@ -7,7 +6,8 @@ import {
 	type User,
 	type UserInput,
 	usersTable,
-} from "../../db/schema/user";
+} from "@db/schema/user";
+import { eq } from "drizzle-orm";
 
 export async function createUser(
 	input: UserInput,

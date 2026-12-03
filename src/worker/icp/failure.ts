@@ -1,4 +1,4 @@
-import type { IcpDocMetadata } from "@server/db/schema/docs";
+import type { IcpDocMetadata } from "@db/schema/docs";
 import { logger } from "../logger";
 import { markIcpDocFailed } from "./doc-state";
 import { failIcpParseStep } from "./step-state";

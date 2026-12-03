@@ -30,6 +30,12 @@
       "@server/*": [
         "./src/server/*"
       ],
+      "@db": [
+        "./src/db/index"
+      ],
+      "@db/*": [
+        "./src/db/*"
+      ],
       "@worker/*": [
         "./src/worker/*"
       ]

@@ -1,7 +1,7 @@
 "use client";
 
+import type { Campaign } from "@db/schema/campaign";
 import { DotsThreeVerticalIcon, PlusIcon } from "@phosphor-icons/react";
-import type { Campaign } from "@server/db/schema/campaign";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
