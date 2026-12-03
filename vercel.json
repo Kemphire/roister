@@ -16,6 +16,16 @@
       "functions": {
         "api/hello.ts": {
           "experimentalTriggers": [{ "type": "queue/v2beta", "topic": "hello" }]
+        },
+        "api/icp-doc.ts": {
+          "experimentalTriggers": [{ "type": "queue/v2beta", "topic": "icp-doc-process" }],
+          "maxDuration": 600,
+          "memory": 2048
+        },
+        "api/leads-csv.ts": {
+          "experimentalTriggers": [{ "type": "queue/v2beta", "topic": "leads-csv-process" }],
+          "maxDuration": 300,
+          "memory": 1024
         }
       }
     }

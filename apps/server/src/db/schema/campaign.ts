@@ -33,19 +33,21 @@ export const campaignsTable = pgTable("campaigns", {
 	deletedAt: timestamp("deleted_at"),
 });
 
-// "preprocessing" and "prompt_gen" are independent, can execute concurrently
-// "company_fit" can only be run once both "preprocessing" and "prompt_gen" are successful
+// "import" (leads csv) and "icp_parse" (icp pdf -> markdown) start independently
+// "preprocessing" waits for "import"; "prompt_gen" waits for "icp_parse"
+// "company_fit" can only run once both "preprocessing" and "prompt_gen" are successful
 // "title_fit" after "company_fit", only on leads who passes company_fit
 // "post_fit_check" at end
 //
-//                    ┌───────────────┐
-//              ┌─▶  │ preprocessing │─┐
-//  ┌────────┐  │     └───────────────┘ │             ┌─────────────┐                   ┌───────────┐     ┌────────────────┐
-//  │ import │──┤     ┌───────────────┐ ├─(both ok)─▶│ company_fit │─(passing leads)─▶│ title_fit │───▶│ post_fit_check │
-//  └────────┘  └─▶  │ prompt_gen    │─┘             └─────────────┘                   └───────────┘     └────────────────┘
-//                    └───────────────┘
+//                  ┌──────────────────┐
+//            ┌────▶│ import (csv)     │────▶ preprocessing ──┐
+//  ┌────────┐│     └──────────────────┘                      ├──▶ company_fit ──▶ title_fit ──▶ post_fit_check
+//  │campaign│┤     ┌──────────────────┐                      │
+//  └────────┘└────▶│ icp_parse (pdf)  │────▶ prompt_gen ──────┘
+//                  └──────────────────┘
 export const campaignStepsEnum = pgEnum("campaign_steps_enum", [
 	"import",
+	"icp_parse",
 	"preprocessing",
 	"prompt_gen",
 	"company_fit",

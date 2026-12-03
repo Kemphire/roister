@@ -1,6 +1,12 @@
+import { randomUUID } from "node:crypto";
 import { put } from "@vercel/blob";
 import { db } from "../../db/index.js";
-import type { Campaign } from "../../db/schema/campaign.js";
+import {
+	type Campaign,
+	campaignSteps,
+	campaignStepsEnum,
+} from "../../db/schema/campaign.js";
+import type { IcpDoc, LeadDoc } from "../../db/schema/docs.js";
 import {
 	createIcpFile as createIcpFileRepo,
 	createLeadCsvFile as createLeadCsvFileRepo,
@@ -35,24 +41,34 @@ type CampaignCreateInput = {
 	name: string;
 	userId: string;
 	status: "pending" | "processing";
-	metadata: any | null;
-	leadsFile: File;
-	icpFile: File;
+	metadata: unknown | null;
 };
 
 export async function createCampaign(
 	input: CampaignCreateInput,
 ): Promise<Campaign> {
-	const campaign = await db.transaction(async (tx) => {
-		const campaign = await insertCampaign(tx, input);
+	return await db.transaction(async (tx) => {
+		const campaign = await insertCampaign(tx, {
+			name: input.name,
+			userId: input.userId,
+			status: input.status,
+			metadata: input.metadata,
+		});
+
+		await tx
+			.insert(campaignSteps)
+			.values(
+				campaignStepsEnum.enumValues.map((stepKey) => ({
+					campaignId: campaign.id,
+					stepKey,
+				})),
+			)
+			.onConflictDoNothing();
+
 		return campaign;
 	});
-	await Promise.all([
-		uploadLeadCsv(campaign.id, input.leadsFile),
-		uploadIcpDoc(campaign.id, input.icpFile),
-	]);
-	return campaign;
 }
+
 export async function patchCampaign(
 	userId: string,
 	id: string,
@@ -71,52 +87,76 @@ export async function deleteCampaign(userId: string, id: string) {
 	return campaign;
 }
 
-export async function uploadLeadCsv(campaignId: string, file: File) {
+export async function uploadLeadCsv(
+	campaignId: string,
+	file: File,
+): Promise<LeadDoc> {
 	const fileName = file.name;
 	const mimeType = file.type;
 	const fileSize = file.size;
 
-	const blob = await put(`campaigns/${campaignId}/leadcsv/${fileName}`, file, {
+	const stagingKey = `campaigns/${campaignId}/leadcsv/staging/${randomUUID()}.csv`;
+	const blob = await put(stagingKey, file, {
 		access: "public",
 		contentType: mimeType,
 		addRandomSuffix: false,
 	});
 
-	const leadDoc = await db.transaction(async (tx) => {
+	return await db.transaction(async (tx) => {
 		return await createLeadCsvFileRepo(tx, {
 			campaignId,
 			fileName,
 			mimeType,
 			fileSize,
 			fileKey: blob.pathname,
-			metadata: { fileUrl: blob.url },
+			status: "pending",
+			metadata: {
+				fileUrl: blob.url,
+			},
 		});
 	});
-
-	return leadDoc;
 }
 
-export async function uploadIcpDoc(campaignId: string, file: File) {
+export async function uploadIcpDoc(
+	campaignId: string,
+	file: File,
+): Promise<IcpDoc> {
 	const fileName = file.name;
 	const mimeType = file.type;
 	const fileSize = file.size;
 
-	const blob = await put(`campaigns/${campaignId}/icps/${fileName}`, file, {
-		access: "public",
-		contentType: mimeType,
-		addRandomSuffix: false,
-	});
+	const blob = await put(
+		`campaigns/${campaignId}/icps/${randomUUID()}.pdf`,
+		file,
+		{
+			access: "public",
+			contentType: mimeType,
+			addRandomSuffix: false,
+			allowOverwrite: true,
+		},
+	);
 
-	const icpDoc = await db.transaction(async (tx) => {
+	return await db.transaction(async (tx) => {
 		return await createIcpFileRepo(tx, {
 			campaignId,
 			fileName,
 			mimeType,
 			fileSize,
+			status: "pending",
 			pdfKey: blob.pathname,
 			metadata: { pdfUrl: blob.url },
 		});
 	});
+}
 
-	return icpDoc;
+export async function uploadCampaignFiles(
+	campaignId: string,
+	files: { leadsFile: File; icpFile: File },
+): Promise<{ leadDoc: LeadDoc; icpDoc: IcpDoc }> {
+	const [leadDoc, icpDoc] = await Promise.all([
+		uploadLeadCsv(campaignId, files.leadsFile),
+		uploadIcpDoc(campaignId, files.icpFile),
+	]);
+
+	return { leadDoc, icpDoc };
 }

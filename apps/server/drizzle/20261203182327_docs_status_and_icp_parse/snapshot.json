@@ -1,0 +1,218 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "8867c39d-72cc-4689-b10a-78c31568fc37",
+  "prevIds": [
+    "7880dd51-516c-4198-9bd9-7788e329311b"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "docs_status"
+      ],
+      "writes": [
+        "s|enum|public.docs_status",
+        "n|enum|public.docs_status",
+        "e|enum|public.docs_status",
+        "n|type|public.docs_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "campaign_steps_enum"
+      ],
+      "writes": [
+        "s|enum|public.campaign_steps_enum"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "lead_docs",
+        "updatedAt"
+      ],
+      "writes": [
+        "s|col|public.lead_docs.updatedAt",
+        "n|col|public.lead_docs.updatedAt",
+        "s|col|public.lead_docs.updated_at",
+        "n|col|public.lead_docs.updated_at"
+      ],
+      "reads": [
+        "n|tbl|public.lead_docs",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "lead_docs",
+        "deletedAt"
+      ],
+      "writes": [
+        "s|col|public.lead_docs.deletedAt",
+        "n|col|public.lead_docs.deletedAt",
+        "s|col|public.lead_docs.deleted_at",
+        "n|col|public.lead_docs.deleted_at"
+      ],
+      "reads": [
+        "n|tbl|public.lead_docs",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "icp_docs",
+        "status"
+      ],
+      "writes": [
+        "s|col|public.icp_docs.status",
+        "n|col|public.icp_docs.status",
+        "e|col|public.icp_docs.status"
+      ],
+      "reads": [
+        "n|tbl|public.icp_docs",
+        "n|sch|public",
+        "n|enum|public.docs_status"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "lead_docs",
+        "status"
+      ],
+      "writes": [
+        "s|col|public.lead_docs.status",
+        "n|col|public.lead_docs.status",
+        "e|col|public.lead_docs.status"
+      ],
+      "reads": [
+        "n|tbl|public.lead_docs",
+        "n|sch|public",
+        "n|enum|public.docs_status"
+      ]
+    },
+    {
+      "statementType": "drop_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "icpDocsProgress"
+      ],
+      "writes": [
+        "s|enum|public.icpDocsProgress",
+        "n|enum|public.icpDocsProgress",
+        "e|enum|public.icpDocsProgress",
+        "n|type|public.icpDocsProgress"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"lead_docs\",\"updatedAt\"]",
+      "set": {
+        "name": "updated_at"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"lead_docs\",\"deletedAt\"]",
+      "set": {
+        "name": "deleted_at"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "docs_status",
+        "values": [
+          "pending",
+          "processing",
+          "parsed",
+          "failed",
+          "paused",
+          "marked-to-delete"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "icp_docs",
+        "name": "status",
+        "type": "docs_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'pending'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lead_docs",
+        "name": "status",
+        "type": "docs_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'pending'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "enums\u0000[\"public\",\"icpDocsProgress\"]"
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"campaign_steps_enum\"]",
+      "set": {
+        "values": [
+          "import",
+          "icp_parse",
+          "preprocessing",
+          "prompt_gen",
+          "company_fit",
+          "title_fit",
+          "post_fit_check"
+        ]
+      }
+    }
+  ]
+}

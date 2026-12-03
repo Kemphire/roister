@@ -9,14 +9,30 @@ import {
 } from "drizzle-orm/pg-core";
 import { campaignsTable } from "./campaign.js";
 
-export const icpDocsProgressEnum = pgEnum("icpDocsProgress", [
-	"parsed",
-	"processing",
+export const docsStatusEnum = pgEnum("docs_status", [
 	"pending",
-	"paused",
+	"processing",
+	"parsed",
 	"failed",
+	"paused",
 	"marked-to-delete",
 ]);
+
+export type IcpDocMetadata = {
+	pdfUrl?: string;
+	mdUrl?: string;
+	pageCount?: number;
+	charCount?: number;
+	error?: string;
+};
+
+export type LeadDocMetadata = {
+	fileUrl?: string;
+	detectedColumns?: Record<string, string>;
+	missingColumns?: string[];
+	validatedAt?: string;
+	error?: string;
+};
 
 export const icpDocsTable = pgTable("icp_docs", {
 	id: uuid().primaryKey().defaultRandom(),
@@ -28,7 +44,8 @@ export const icpDocsTable = pgTable("icp_docs", {
 	fileName: text().notNull(),
 	mimeType: text(),
 	fileSize: integer(),
-	metadata: jsonb().default({}),
+	metadata: jsonb().$type<IcpDocMetadata>().default({}),
+	status: docsStatusEnum().notNull().default("pending"),
 	mdKey: text(),
 	pdfKey: text(),
 	createdAt: timestamp().notNull().defaultNow(),
@@ -47,10 +64,11 @@ export const leadsDocs = pgTable("lead_docs", {
 	mimeType: text(),
 	fileSize: integer(),
 	fileKey: text(),
-	metadata: jsonb().default({}),
+	metadata: jsonb().$type<LeadDocMetadata>().default({}),
+	status: docsStatusEnum().notNull().default("pending"),
 	createdAt: timestamp().notNull().defaultNow(),
-	updatedAt: timestamp().notNull().defaultNow(),
-	deletedAt: timestamp(),
+	updatedAt: timestamp("updated_at").notNull().defaultNow(),
+	deletedAt: timestamp("deleted_at"),
 });
 
 export type IcpDoc = typeof icpDocsTable.$inferSelect;

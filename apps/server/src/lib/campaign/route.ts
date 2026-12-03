@@ -2,6 +2,10 @@ import { sValidator } from "@hono/standard-validator";
 import { Hono } from "hono";
 import { requireAuth } from "../auth/middleware.js";
 import {
+	publishIcpDocProcessing,
+	publishLeadsCsvProcessing,
+} from "../queue/index.js";
+import {
 	campaignCreateSchema,
 	campaignUpdateSchema,
 	getCampaignsParams,
@@ -12,6 +16,7 @@ import {
 	getCampaignById,
 	getCampaigns,
 	patchCampaign,
+	uploadCampaignFiles,
 } from "./service.js";
 
 const app = new Hono()
@@ -58,9 +63,33 @@ const app = new Hono()
 			userId: user.id,
 			status: "pending",
 			metadata: null,
-			icpFile: form.icpFile,
-			leadsFile: form.leadsFile
 		});
+
+		const { leadDoc, icpDoc } = await uploadCampaignFiles(campaign.id, {
+			leadsFile: form.leadsFile,
+			icpFile: form.icpFile,
+		});
+
+		const leadsJob = {
+			leadDocId: leadDoc.id,
+			campaignId: campaign.id,
+			// biome-ignore lint/style/noNonNullAssertion: upload succeeded, value is guaranteed
+			fileKey: leadDoc.fileKey!,
+			// biome-ignore lint/style/noNonNullAssertion: upload succeeded, value is guaranteed
+			fileUrl: leadDoc.metadata!.fileUrl!,
+		};
+
+		const icpJob = {
+			icpDocId: icpDoc.id,
+			campaignId: campaign.id,
+			// biome-ignore lint/style/noNonNullAssertion: upload succeeded, value is guaranteed
+			pdfKey: icpDoc.pdfKey!,
+			// biome-ignore lint/style/noNonNullAssertion: upload succeeded, value is guaranteed
+			pdfUrl: icpDoc.metadata!.pdfUrl!,
+		};
+
+		await publishLeadsCsvProcessing(leadsJob);
+		await publishIcpDocProcessing(icpJob);
 
 		return c.json(campaign, 201);
 	});

@@ -5,7 +5,7 @@ import { env } from "./config.js";
 import { handleError } from "./error.js";
 import authRouter from "./lib/auth/route.js";
 import campaignRouter from "./lib/campaign/route.js";
-import { publishHello } from "./lib/queue.js";
+import { publishHello } from "./lib/queue/index.js";
 import { logger } from "./logger.js";
 
 export const app = new Hono().basePath("/api");
