@@ -1,6 +1,7 @@
 import { serve } from "@hono/node-server";
 import { app } from "./app.js";
 import { env } from "./config.js";
+import { logger } from "./logger.js";
 
 serve(
 	{
@@ -8,6 +9,6 @@ serve(
 		port: env.port,
 	},
 	(info) => {
-		console.log(`Server is running on http://localhost:${info.port}`);
+		logger.info(`Server is running on http://localhost:${info.port}`);
 	},
 );
