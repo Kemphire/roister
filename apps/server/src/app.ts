@@ -1,4 +1,3 @@
-import { send } from "@vercel/queue";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { pinoLogger } from "hono-pino";
@@ -36,8 +35,7 @@ app.use(
 
 app
 	.get("/hello", async (c) => {
-		const { messageId } = await send("hello", "hello bro");
-		return c.text(`The message id is ${messageId}`);
+		return c.text(`Hello`);
 	})
 	.route("/auth", authRouter)
 	.route("/campaigns", campaignRouter);
