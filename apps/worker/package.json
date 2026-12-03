@@ -4,7 +4,6 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "tsx --test src/leads/header.test.ts",
-    "job": "tsx scripts/run-job.ts",
     "job:icp": "tsx scripts/run-icp-doc.ts",
     "job:leads": "tsx scripts/run-leads-csv.ts"
   },
@@ -16,6 +15,7 @@
     "csv-parse": "^7.0.3",
     "dotenv": "^18.0.10",
     "drizzle-orm": "1.0.0-rc.6",
+    "hono": "^4.13.16",
     "pino": "^10.4.0",
     "unpdf": "^2.2.3",
     "valibot": "^1.5.0"

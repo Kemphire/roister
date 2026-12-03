@@ -361,6 +361,9 @@ importers:
       drizzle-orm:
         specifier: 1.0.0-rc.6
         version: 1.0.0-rc.6(@neondatabase/serverless@1.2.2)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7)
+      hono:
+        specifier: ^4.13.16
+        version: 4.13.23
       pino:
         specifier: ^10.4.0
         version: 10.4.0

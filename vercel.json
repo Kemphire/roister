@@ -10,21 +10,29 @@
       "entrypoint": "src/index.ts",
       "installCommand": "pnpm install"
     },
-    "worker": {
+    "worker-icp-doc": {
       "root": "apps/worker",
+      "entrypoint": "src/icp-doc-consumer.ts",
       "installCommand": "pnpm install",
-      "framework": "node",
       "functions": {
-        "api/hello.ts": {
-          "experimentalTriggers": [{ "type": "queue/v2beta", "topic": "hello" }]
-        },
-        "api/icp-doc.ts": {
-          "experimentalTriggers": [{ "type": "queue/v2beta", "topic": "icp-doc-process" }],
+        "src/icp-doc-consumer.ts": {
+          "experimentalTriggers": [
+            { "type": "queue/v2beta", "topic": "icp-doc-process" }
+          ],
           "maxDuration": 300,
           "memory": 2048
-        },
-        "api/leads-csv.ts": {
-          "experimentalTriggers": [{ "type": "queue/v2beta", "topic": "leads-csv-process" }],
+        }
+      }
+    },
+    "worker-leads-csv": {
+      "root": "apps/worker",
+      "entrypoint": "src/leads-csv-consumer.ts",
+      "installCommand": "pnpm install",
+      "functions": {
+        "src/leads-csv-consumer.ts": {
+          "experimentalTriggers": [
+            { "type": "queue/v2beta", "topic": "leads-csv-process" }
+          ],
           "maxDuration": 300,
           "memory": 1024
         }

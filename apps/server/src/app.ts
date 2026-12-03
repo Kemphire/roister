@@ -5,7 +5,6 @@ import { env } from "./config.js";
 import { handleError } from "./error.js";
 import authRouter from "./lib/auth/route.js";
 import campaignRouter from "./lib/campaign/route.js";
-import { publishHello } from "./lib/queue/index.js";
 import { logger } from "./logger.js";
 
 export const app = new Hono().basePath("/api");
@@ -33,15 +32,7 @@ app.use(
 	}),
 );
 
-app
-	.get("/hello", async (c) => {
-		const messageId = await publishHello(
-			`Hello at ${new Date().toISOString()}`,
-		);
-		return c.json({ message: "Hello", messageId });
-	})
-	.route("/auth", authRouter)
-	.route("/campaigns", campaignRouter);
+app.route("/auth", authRouter).route("/campaigns", campaignRouter);
 
 app.onError(handleError);
 

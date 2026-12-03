@@ -12,17 +12,6 @@ export const queue = new QueueClient({
 	deploymentId: process.env.VERCEL_DEPLOYMENT_ID ? undefined : null,
 });
 
-export async function publishHello(message: string) {
-	try {
-		const { messageId } = await queue.send("hello", message);
-		logger.info({ messageId }, "published hello message");
-		return messageId;
-	} catch (error) {
-		logger.error({ err: error }, "failed to publish hello message");
-		return null;
-	}
-}
-
 export async function publishIcpDocProcessing(job: IcpDocJob) {
 	const { messageId } = await queue.send(ICP_DOC_TOPIC, job, {
 		idempotencyKey: `icp-doc:${job.icpDocId}`,
