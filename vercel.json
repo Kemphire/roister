@@ -1,56 +1,19 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "services": {
-    "web": {
-      "root": "apps/web",
-      "installCommand": "pnpm install"
+  "functions": {
+    "app/api/queue/icp-doc/route.ts": {
+      "experimentalTriggers": [
+        { "type": "queue/v2beta", "topic": "icp-doc-process" }
+      ],
+      "maxDuration": 300,
+      "memory": 2048
     },
-    "server": {
-      "root": "apps/server",
-      "entrypoint": "src/index.ts",
-      "installCommand": "pnpm install"
-    },
-    "worker-icp-doc": {
-      "root": "apps/worker",
-      "entrypoint": "src/icp-doc-consumer.ts",
-      "installCommand": "pnpm install",
-      "functions": {
-        "src/icp-doc-consumer.ts": {
-          "experimentalTriggers": [
-            { "type": "queue/v2beta", "topic": "icp-doc-process" }
-          ],
-          "maxDuration": 300,
-          "memory": 2048
-        }
-      }
-    },
-    "worker-leads-csv": {
-      "root": "apps/worker",
-      "entrypoint": "src/leads-csv-consumer.ts",
-      "installCommand": "pnpm install",
-      "functions": {
-        "src/leads-csv-consumer.ts": {
-          "experimentalTriggers": [
-            { "type": "queue/v2beta", "topic": "leads-csv-process" }
-          ],
-          "maxDuration": 300,
-          "memory": 1024
-        }
-      }
+    "app/api/queue/leads-csv/route.ts": {
+      "experimentalTriggers": [
+        { "type": "queue/v2beta", "topic": "leads-csv-process" }
+      ],
+      "maxDuration": 300,
+      "memory": 1024
     }
-  },
-  "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": {
-        "service": "server"
-      }
-    },
-    {
-      "source": "/(.*)",
-      "destination": {
-        "service": "web"
-      }
-    }
-  ]
+  }
 }

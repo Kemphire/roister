@@ -158,3 +158,6 @@ vite.config.ts.timestamp-*
 .vercel
 .env*
 !.env.example
+
+.next/
+next-env.d.ts
