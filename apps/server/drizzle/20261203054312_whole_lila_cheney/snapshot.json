@@ -1,0 +1,77 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "34769e0e-a779-4e34-a849-fcfe21838c20",
+  "prevIds": [
+    "c7ec9654-74b6-4ef4-99ce-04dffb266980"
+  ],
+  "footprints": [
+    {
+      "statementType": "rename_constraint",
+      "statementTarget": [
+        "table",
+        "public",
+        "leads"
+      ],
+      "writes": [
+        "s|uq|public.leads.leads_email_key",
+        "n|uq|public.leads.leads_email_key",
+        "n|con|public.leads.leads_email_key",
+        "n|rel|public.leads_email_key",
+        "s|uq|public.leads.leads_campaign_id_email_unique",
+        "n|uq|public.leads.leads_campaign_id_email_unique",
+        "n|con|public.leads.leads_campaign_id_email_unique",
+        "n|rel|public.leads_campaign_id_email_unique"
+      ],
+      "reads": [
+        "n|tbl|public.leads",
+        "n|sch|public",
+        "e|col|public.leads.campaignId",
+        "e|col|public.leads.email"
+      ]
+    },
+    {
+      "statementType": "alter_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "leads"
+      ],
+      "writes": [
+        "s|uq|public.leads.leads_campaign_id_email_unique"
+      ],
+      "reads": [
+        "n|tbl|public.leads",
+        "n|sch|public",
+        "n|col|public.leads.campaignId",
+        "n|col|public.leads.email",
+        "e|col|public.leads.email"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.leads.email"
+      ],
+      "sqlHash": "fcf79905af6f5005"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "uniques\u0000[\"public\",\"leads\",\"leads_email_key\"]",
+      "set": {
+        "name": "leads_campaign_id_email_unique"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "uniques\u0000[\"public\",\"leads\",\"leads_campaign_id_email_unique\"]",
+      "set": {
+        "nameExplicit": true,
+        "columns": [
+          "campaignId",
+          "email"
+        ]
+      }
+    }
+  ]
+}

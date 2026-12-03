@@ -1,8 +1,12 @@
 import {
+	boolean,
+	integer,
 	jsonb,
 	pgEnum,
 	pgTable,
+	text,
 	timestamp,
+	unique,
 	uuid,
 	varchar,
 } from "drizzle-orm/pg-core";
@@ -25,10 +29,117 @@ export const campaignsTable = pgTable("campaigns", {
 	status: statusEnum().notNull().default("pending"),
 	metadata: jsonb().default({}),
 	createdAt: timestamp().notNull().defaultNow(),
-	updated_at: timestamp().notNull().defaultNow(),
-	deleted_at: timestamp(),
+	updatedAt: timestamp("updated_at").notNull().defaultNow(),
+	deletedAt: timestamp("deleted_at"),
 });
+
+// "preprocessing" and "prompt_gen" are independent, can execute concurrently
+// "company_fit" can only be run once both "preprocessing" and "prompt_gen" are successful
+// "title_fit" after "company_fit", only on leads who passes company_fit
+// "post_fit_check" at end
+//
+//                    ┌───────────────┐
+//              ┌─▶  │ preprocessing │─┐
+//  ┌────────┐  │     └───────────────┘ │             ┌─────────────┐                   ┌───────────┐     ┌────────────────┐
+//  │ import │──┤     ┌───────────────┐ ├─(both ok)─▶│ company_fit │─(passing leads)─▶│ title_fit │───▶│ post_fit_check │
+//  └────────┘  └─▶  │ prompt_gen    │─┘             └─────────────┘                   └───────────┘     └────────────────┘
+//                    └───────────────┘
+export const campaignStepsEnum = pgEnum("campaign_steps_enum", [
+	"import",
+	"preprocessing",
+	"prompt_gen",
+	"company_fit",
+	"title_fit",
+	"post_fit_check",
+]);
+
+export const campaignSteps = pgTable(
+	"campaign_steps",
+	{
+		id: uuid().primaryKey().defaultRandom(),
+		campaignId: uuid()
+			.references(() => campaignsTable.id, { onDelete: "cascade" })
+			.notNull(),
+		stepKey: campaignStepsEnum().notNull(),
+		status: statusEnum().notNull().default("pending"),
+		attempt: integer().notNull().default(0),
+		cursorRow: integer().notNull().default(0),
+		total: integer().notNull().default(0),
+		processed: integer().notNull().default(0),
+		passed: integer().notNull().default(0),
+		dropped: integer().notNull().default(0),
+		startedAt: timestamp(),
+		completedAt: timestamp(),
+		lastError: text(),
+		config: jsonb().default({}),
+		createdAt: timestamp().notNull().defaultNow(),
+		updatedAt: timestamp("updated_at").notNull().defaultNow(),
+		deletedAt: timestamp("deleted_at"),
+	},
+	(t) => [
+		unique("campaign_steps_campaign_id_step_key_unique").on(
+			t.campaignId,
+			t.stepKey,
+		),
+	],
+);
+
+export const stepBatches = pgTable(
+	"step_batches",
+	{
+		id: uuid().primaryKey().defaultRandom(),
+		campaignStepId: uuid()
+			.references(() => campaignSteps.id, { onDelete: "cascade" })
+			.notNull(),
+		batchNo: integer().notNull(),
+		fromRow: integer().notNull(),
+		toRow: integer().notNull(),
+		status: statusEnum().notNull().default("pending"),
+		attempt: integer().notNull().default(0),
+		startedAt: timestamp(),
+		completedAt: timestamp(),
+		lastError: text(),
+		createdAt: timestamp().notNull().defaultNow(),
+		updatedAt: timestamp("updated_at").notNull().defaultNow(),
+	},
+	(t) => [
+		unique("step_batches_step_id_batch_no_unique").on(
+			t.campaignStepId,
+			t.batchNo,
+		),
+	],
+);
+
+export const campaignPrompts = pgTable(
+	"campaign_prompts",
+	{
+		id: uuid().primaryKey().defaultRandom(),
+		campaignId: uuid()
+			.references(() => campaignsTable.id, { onDelete: "cascade" })
+			.notNull(),
+		version: integer().notNull(),
+		kind: varchar({ length: 100 })
+			.$type<"company_fit" | "title_fit">()
+			.notNull(),
+		content: text(),
+		isActive: boolean().notNull(),
+		createdAt: timestamp().notNull().defaultNow(),
+		updatedAt: timestamp("updated_at").notNull().defaultNow(),
+	},
+	(t) => [
+		unique("campaign_prompts_campaign_id_version_kind_unique").on(
+			t.campaignId,
+			t.version,
+			t.kind,
+		),
+	],
+);
 
 export type Campaign = typeof campaignsTable.$inferSelect;
 export type CampaignInput = typeof campaignsTable.$inferInsert;
 export type CampaignStatus = (typeof statusEnum.enumValues)[number];
+export type CampaignStep = typeof campaignSteps.$inferSelect;
+export type CampaignStepInput = typeof campaignSteps.$inferInsert;
+export type CampaignStepKey = (typeof campaignStepsEnum.enumValues)[number];
+export type StepBatch = typeof stepBatches.$inferSelect;
+export type StepBatchInput = typeof stepBatches.$inferInsert;

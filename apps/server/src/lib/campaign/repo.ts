@@ -24,7 +24,7 @@ export async function getCampaigns(
 		.select()
 		.from(campaignsTable)
 		.where(
-			and(eq(campaignsTable.userId, userId), isNull(campaignsTable.deleted_at)),
+			and(eq(campaignsTable.userId, userId), isNull(campaignsTable.deletedAt)),
 		)
 		.limit(limit)
 		.offset(offset);
@@ -44,7 +44,7 @@ export async function getCampaignById(
 			and(
 				eq(campaignsTable.id, id),
 				eq(campaignsTable.userId, userId),
-				isNull(campaignsTable.deleted_at),
+				isNull(campaignsTable.deletedAt),
 			),
 		);
 	if (!campaign) throw new NotFoundError("campaign not found");
@@ -63,12 +63,12 @@ export async function deleteCampaign(
 ) {
 	const [campaign] = await ex
 		.update(campaignsTable)
-		.set({ deleted_at: new Date() })
+		.set({ deletedAt: new Date() })
 		.where(
 			and(
 				eq(campaignsTable.id, id),
 				eq(campaignsTable.userId, userId),
-				isNull(campaignsTable.deleted_at),
+				isNull(campaignsTable.deletedAt),
 			),
 		)
 		.returning();
@@ -90,7 +90,7 @@ export async function updateCampaign(
 			and(
 				eq(campaignsTable.id, id),
 				eq(campaignsTable.userId, userId),
-				isNull(campaignsTable.deleted_at),
+				isNull(campaignsTable.deletedAt),
 			),
 		)
 		.returning();

@@ -9,7 +9,7 @@ export const usersTable = pgTable("users", {
 
 export const refreshTokens = pgTable("refresh_tokens", {
 	id: uuid().primaryKey().defaultRandom(),
-	user_id: uuid().references(() => usersTable.id, { onDelete: "cascade" }),
+	userId: uuid("user_id").references(() => usersTable.id, { onDelete: "cascade" }),
 	value: text().notNull(),
 	createdAt: timestamp().notNull().defaultNow(),
 	expireAt: timestamp().notNull(),

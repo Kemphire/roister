@@ -1,0 +1,1500 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "7880dd51-516c-4198-9bd9-7788e329311b",
+  "prevIds": [
+    "34769e0e-a779-4e34-a849-fcfe21838c20"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "campaign_steps_enum"
+      ],
+      "writes": [
+        "s|enum|public.campaign_steps_enum",
+        "n|enum|public.campaign_steps_enum",
+        "e|enum|public.campaign_steps_enum",
+        "n|type|public.campaign_steps_enum"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "lead_step_status"
+      ],
+      "writes": [
+        "s|enum|public.lead_step_status",
+        "n|enum|public.lead_step_status",
+        "e|enum|public.lead_step_status",
+        "n|type|public.lead_step_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "campaign_prompts"
+      ],
+      "writes": [
+        "s|tbl|public.campaign_prompts",
+        "n|tbl|public.campaign_prompts",
+        "e|tbl|public.campaign_prompts",
+        "n|rel|public.campaign_prompts",
+        "n|type|public.campaign_prompts",
+        "n|rel|public.campaign_prompts_pkey",
+        "n|rel|public.campaign_prompts_campaign_id_version_kind_unique"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "campaign_steps"
+      ],
+      "writes": [
+        "s|tbl|public.campaign_steps",
+        "n|tbl|public.campaign_steps",
+        "e|tbl|public.campaign_steps",
+        "n|rel|public.campaign_steps",
+        "n|type|public.campaign_steps",
+        "n|rel|public.campaign_steps_pkey",
+        "n|rel|public.campaign_steps_campaign_id_step_key_unique"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.campaign_steps_enum",
+        "n|enum|public.status"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "step_batches"
+      ],
+      "writes": [
+        "s|tbl|public.step_batches",
+        "n|tbl|public.step_batches",
+        "e|tbl|public.step_batches",
+        "n|rel|public.step_batches",
+        "n|type|public.step_batches",
+        "n|rel|public.step_batches_pkey",
+        "n|rel|public.step_batches_step_id_batch_no_unique"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.status"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "lead_step_results"
+      ],
+      "writes": [
+        "s|tbl|public.lead_step_results",
+        "n|tbl|public.lead_step_results",
+        "e|tbl|public.lead_step_results",
+        "n|rel|public.lead_step_results",
+        "n|type|public.lead_step_results",
+        "n|rel|public.lead_step_results_pkey",
+        "n|rel|public.lead_step_results_campaign_step_lead_unique"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.campaign_steps_enum",
+        "n|enum|public.lead_step_status"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "leads",
+        "rowNum"
+      ],
+      "writes": [
+        "s|col|public.leads.rowNum",
+        "n|col|public.leads.rowNum",
+        "e|col|public.leads.rowNum"
+      ],
+      "reads": [
+        "n|tbl|public.leads",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "leads"
+      ],
+      "writes": [
+        "s|uq|public.leads.leads_campaign_id_row_num_unique",
+        "n|uq|public.leads.leads_campaign_id_row_num_unique",
+        "e|uq|public.leads.leads_campaign_id_row_num_unique",
+        "n|con|public.leads.leads_campaign_id_row_num_unique",
+        "n|rel|public.leads_campaign_id_row_num_unique"
+      ],
+      "reads": [
+        "n|tbl|public.leads",
+        "n|sch|public",
+        "n|col|public.leads.campaignId",
+        "n|col|public.leads.rowNum"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "lead_step_results",
+        "lead_step_results_lookup_idx"
+      ],
+      "writes": [
+        "s|idx|public.lead_step_results_lookup_idx",
+        "n|idx|public.lead_step_results_lookup_idx",
+        "e|idx|public.lead_step_results_lookup_idx",
+        "n|rel|public.lead_step_results_lookup_idx"
+      ],
+      "reads": [
+        "n|tbl|public.lead_step_results",
+        "n|sch|public",
+        "n|col|public.lead_step_results.campaignId",
+        "n|col|public.lead_step_results.stepKey",
+        "n|col|public.lead_step_results.status"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "campaign_prompts"
+      ],
+      "writes": [
+        "s|fk|public.campaign_prompts.campaign_prompts_campaignId_campaigns_id_fkey",
+        "n|fk|public.campaign_prompts.campaign_prompts_campaignId_campaigns_id_fkey",
+        "e|fk|public.campaign_prompts.campaign_prompts_campaignId_campaigns_id_fkey",
+        "n|con|public.campaign_prompts.campaign_prompts_campaignId_campaigns_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.campaign_prompts",
+        "n|sch|public",
+        "n|tbl|public.campaigns",
+        "n|sch|public",
+        "n|col|public.campaign_prompts.campaignId",
+        "n|col|public.campaigns.id",
+        "e|uniqueness|public.campaigns.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "campaign_steps"
+      ],
+      "writes": [
+        "s|fk|public.campaign_steps.campaign_steps_campaignId_campaigns_id_fkey",
+        "n|fk|public.campaign_steps.campaign_steps_campaignId_campaigns_id_fkey",
+        "e|fk|public.campaign_steps.campaign_steps_campaignId_campaigns_id_fkey",
+        "n|con|public.campaign_steps.campaign_steps_campaignId_campaigns_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.campaign_steps",
+        "n|sch|public",
+        "n|tbl|public.campaigns",
+        "n|sch|public",
+        "n|col|public.campaign_steps.campaignId",
+        "n|col|public.campaigns.id",
+        "e|uniqueness|public.campaigns.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "step_batches"
+      ],
+      "writes": [
+        "s|fk|public.step_batches.step_batches_campaignStepId_campaign_steps_id_fkey",
+        "n|fk|public.step_batches.step_batches_campaignStepId_campaign_steps_id_fkey",
+        "e|fk|public.step_batches.step_batches_campaignStepId_campaign_steps_id_fkey",
+        "n|con|public.step_batches.step_batches_campaignStepId_campaign_steps_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.step_batches",
+        "n|sch|public",
+        "n|tbl|public.campaign_steps",
+        "n|sch|public",
+        "n|col|public.step_batches.campaignStepId",
+        "n|col|public.campaign_steps.id",
+        "e|uniqueness|public.campaign_steps.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "lead_step_results"
+      ],
+      "writes": [
+        "s|fk|public.lead_step_results.lead_step_results_campaignId_campaigns_id_fkey",
+        "n|fk|public.lead_step_results.lead_step_results_campaignId_campaigns_id_fkey",
+        "e|fk|public.lead_step_results.lead_step_results_campaignId_campaigns_id_fkey",
+        "n|con|public.lead_step_results.lead_step_results_campaignId_campaigns_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.lead_step_results",
+        "n|sch|public",
+        "n|tbl|public.campaigns",
+        "n|sch|public",
+        "n|col|public.lead_step_results.campaignId",
+        "n|col|public.campaigns.id",
+        "e|uniqueness|public.campaigns.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "lead_step_results"
+      ],
+      "writes": [
+        "s|fk|public.lead_step_results.lead_step_results_leadId_leads_id_fkey",
+        "n|fk|public.lead_step_results.lead_step_results_leadId_leads_id_fkey",
+        "e|fk|public.lead_step_results.lead_step_results_leadId_leads_id_fkey",
+        "n|con|public.lead_step_results.lead_step_results_leadId_leads_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.lead_step_results",
+        "n|sch|public",
+        "n|tbl|public.leads",
+        "n|sch|public",
+        "n|col|public.lead_step_results.leadId",
+        "n|col|public.leads.id",
+        "e|uniqueness|public.leads.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "lead_step_results"
+      ],
+      "writes": [
+        "s|fk|public.lead_step_results.lead_step_results_promptId_campaign_prompts_id_fkey",
+        "n|fk|public.lead_step_results.lead_step_results_promptId_campaign_prompts_id_fkey",
+        "e|fk|public.lead_step_results.lead_step_results_promptId_campaign_prompts_id_fkey",
+        "n|con|public.lead_step_results.lead_step_results_promptId_campaign_prompts_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.lead_step_results",
+        "n|sch|public",
+        "n|tbl|public.campaign_prompts",
+        "n|sch|public",
+        "n|col|public.lead_step_results.promptId",
+        "n|col|public.campaign_prompts.id",
+        "e|uniqueness|public.campaign_prompts.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "campaign_prompts",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "campaign_steps",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "step_batches",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "lead_step_results",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "campaign_steps_enum",
+        "values": [
+          "import",
+          "preprocessing",
+          "prompt_gen",
+          "company_fit",
+          "title_fit",
+          "post_fit_check"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "lead_step_status",
+        "values": [
+          "pending",
+          "passed",
+          "dropped",
+          "failed",
+          "skipped"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign_prompts",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign_prompts",
+        "name": "campaignId",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign_prompts",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign_prompts",
+        "name": "kind",
+        "type": "varchar(100)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign_prompts",
+        "name": "content",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign_prompts",
+        "name": "isActive",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign_prompts",
+        "name": "createdAt",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign_prompts",
+        "name": "updated_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign_steps",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign_steps",
+        "name": "campaignId",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign_steps",
+        "name": "stepKey",
+        "type": "campaign_steps_enum",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign_steps",
+        "name": "status",
+        "type": "status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'pending'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign_steps",
+        "name": "attempt",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign_steps",
+        "name": "cursorRow",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign_steps",
+        "name": "total",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign_steps",
+        "name": "processed",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign_steps",
+        "name": "passed",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign_steps",
+        "name": "dropped",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign_steps",
+        "name": "startedAt",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign_steps",
+        "name": "completedAt",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign_steps",
+        "name": "lastError",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign_steps",
+        "name": "config",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign_steps",
+        "name": "createdAt",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign_steps",
+        "name": "updated_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign_steps",
+        "name": "deleted_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_batches",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_batches",
+        "name": "campaignStepId",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_batches",
+        "name": "batchNo",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_batches",
+        "name": "fromRow",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_batches",
+        "name": "toRow",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_batches",
+        "name": "status",
+        "type": "status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'pending'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_batches",
+        "name": "attempt",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_batches",
+        "name": "startedAt",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_batches",
+        "name": "completedAt",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_batches",
+        "name": "lastError",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_batches",
+        "name": "createdAt",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_batches",
+        "name": "updated_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lead_step_results",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lead_step_results",
+        "name": "campaignId",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lead_step_results",
+        "name": "leadId",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lead_step_results",
+        "name": "stepKey",
+        "type": "campaign_steps_enum",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lead_step_results",
+        "name": "status",
+        "type": "lead_step_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'pending'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lead_step_results",
+        "name": "verdict",
+        "type": "varchar(255)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lead_step_results",
+        "name": "reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lead_step_results",
+        "name": "promptId",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lead_step_results",
+        "name": "attempt",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lead_step_results",
+        "name": "details",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lead_step_results",
+        "name": "processedAt",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lead_step_results",
+        "name": "createdAt",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lead_step_results",
+        "name": "updated_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "leads",
+        "name": "rowNum",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lead_step_results",
+        "name": "lead_step_results_lookup_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "campaignId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "stepKey",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign_prompts",
+        "name": "campaign_prompts_campaignId_campaigns_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "campaignId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "campaigns",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign_steps",
+        "name": "campaign_steps_campaignId_campaigns_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "campaignId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "campaigns",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_batches",
+        "name": "step_batches_campaignStepId_campaign_steps_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "campaignStepId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "campaign_steps",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lead_step_results",
+        "name": "lead_step_results_campaignId_campaigns_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "campaignId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "campaigns",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lead_step_results",
+        "name": "lead_step_results_leadId_leads_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "leadId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "leads",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lead_step_results",
+        "name": "lead_step_results_promptId_campaign_prompts_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "promptId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "campaign_prompts",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign_prompts",
+        "name": "campaign_prompts_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign_steps",
+        "name": "campaign_steps_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_batches",
+        "name": "step_batches_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lead_step_results",
+        "name": "lead_step_results_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign_prompts",
+        "name": "campaign_prompts_campaign_id_version_kind_unique",
+        "nameExplicit": true,
+        "columns": [
+          "campaignId",
+          "version",
+          "kind"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "campaign_steps",
+        "name": "campaign_steps_campaign_id_step_key_unique",
+        "nameExplicit": true,
+        "columns": [
+          "campaignId",
+          "stepKey"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_batches",
+        "name": "step_batches_step_id_batch_no_unique",
+        "nameExplicit": true,
+        "columns": [
+          "campaignStepId",
+          "batchNo"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lead_step_results",
+        "name": "lead_step_results_campaign_step_lead_unique",
+        "nameExplicit": true,
+        "columns": [
+          "campaignId",
+          "stepKey",
+          "leadId"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "leads",
+        "name": "leads_campaign_id_row_num_unique",
+        "nameExplicit": true,
+        "columns": [
+          "campaignId",
+          "rowNum"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    }
+  ]
+}

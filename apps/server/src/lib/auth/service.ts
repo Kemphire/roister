@@ -33,7 +33,7 @@ export async function signup(input: SignupInput): Promise<AuthOutput> {
 		const hashed = hashToken(rawRefreshToken);
 		await createRefreshToken(
 			{
-				user_id: user.id,
+				userId: user.id,
 				value: hashed,
 				expireAt: new Date(
 					Date.now() + env.refreshTokenExpiry * 60 * 60 * 1000,
@@ -62,7 +62,7 @@ export async function login(input: LoginInput): Promise<AuthOutput> {
 	const hashed = hashToken(rawRefreshToken);
 	await createRefreshToken(
 		{
-			user_id: user.id,
+			userId: user.id,
 			value: hashed,
 			expireAt: new Date(Date.now() + env.refreshTokenExpiry * 60 * 60 * 1000),
 		},
@@ -88,7 +88,7 @@ export async function refresh(input: RefreshInput): Promise<AuthOutput> {
 		throw new UnauthorizedError("Refresh token expired, please login again");
 	}
 
-	const user = await fetchUserById(stored.user_id!, db);
+	const user = await fetchUserById(stored.userId!, db);
 	if (!user) {
 		throw new UnauthorizedError("Invalid refresh token");
 	}
@@ -96,7 +96,7 @@ export async function refresh(input: RefreshInput): Promise<AuthOutput> {
 	const rawRefreshToken = randomUUID();
 	await createRefreshToken(
 		{
-			user_id: user.id,
+			userId: user.id,
 			value: hashToken(rawRefreshToken),
 			expireAt: new Date(Date.now() + env.refreshTokenExpiry * 60 * 60 * 1000),
 		},

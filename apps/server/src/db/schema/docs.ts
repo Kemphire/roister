@@ -32,8 +32,8 @@ export const icpDocsTable = pgTable("icp_docs", {
 	mdKey: text(),
 	pdfKey: text(),
 	createdAt: timestamp().notNull().defaultNow(),
-	updated_at: timestamp().notNull().defaultNow(),
-	deleted_at: timestamp(),
+	updatedAt: timestamp("updated_at").notNull().defaultNow(),
+	deletedAt: timestamp("deleted_at"),
 });
 
 export const leadsDocs = pgTable("lead_docs", {

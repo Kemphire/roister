@@ -14,6 +14,10 @@ const config = defineConfig({
 		tanstackRouter({ target: "react", autoCodeSplitting: true }),
 		viteReact(),
 	],
+	server: {
+		port: 3000,
+		proxy: { "/api": { target: "http://localhost:8000", changeOrigin: true } },
+	}
 });
 
 export default config;
