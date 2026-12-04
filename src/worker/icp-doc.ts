@@ -15,7 +15,7 @@ export async function handleIcpDoc(job: IcpDocJob): Promise<void> {
 	if (!doc) throw new Error(`icp doc not found: ${job.icpDocId}`);
 
 	const metadata = doc.metadata ?? {};
-	const campaignId = job.campaignId || doc.campaignId;
+	const campaignId = job.campaignId;
 
 	if (doc.status === "parsed") {
 		const pageCount =
@@ -26,12 +26,8 @@ export async function handleIcpDoc(job: IcpDocJob): Promise<void> {
 		return;
 	}
 
-	const pdfUrl = job.pdfUrl || metadata.pdfUrl;
-	const pdfKey = job.pdfKey || doc.pdfKey;
-
-	if (!pdfUrl) {
-		throw new Error(`icp doc ${doc.id} has no PDF URL to process`);
-	}
+	const pdfUrl = job.pdfUrl;
+	const pdfKey = job.pdfKey;
 
 	await ensureIcpParseStep(campaignId);
 	await startIcpParseStep(campaignId);

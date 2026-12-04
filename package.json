@@ -12,8 +12,6 @@
     "format": "biome format",
     "lint": "biome lint",
     "test": "tsx --test src/worker/leads/header.test.ts",
-    "job:icp": "tsx scripts/run-icp-doc.ts",
-    "job:leads": "tsx scripts/run-leads-csv.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate"
   },
