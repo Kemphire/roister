@@ -11,7 +11,7 @@
     "check": "biome check",
     "format": "biome format",
     "lint": "biome lint",
-    "test": "tsx --test src/worker/leads/header.test.ts src/worker/leads/rows.test.ts src/worker/rules/email.test.ts src/worker/rules/domain.test.ts src/worker/preprocess/rules/duplicates.test.ts src/worker/preprocess/rules/clean.test.ts src/worker/preprocess/rules/pipeline.test.ts src/worker/post-fit/evaluate.test.ts",
+    "test": "tsx --test src/worker/leads/header.test.ts src/worker/leads/rows.test.ts src/worker/rules/email.test.ts src/worker/rules/domain.test.ts src/worker/preprocess/rules/duplicates.test.ts src/worker/preprocess/rules/clean.test.ts src/worker/preprocess/rules/pipeline.test.ts src/worker/post-fit/evaluate.test.ts src/server/lib/campaign/status.test.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate"
   },

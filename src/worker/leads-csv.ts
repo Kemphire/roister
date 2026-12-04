@@ -20,6 +20,7 @@ import {
 } from "./leads/step-state";
 import { logger } from "./logger";
 import { fanoutPreprocessing } from "./preprocess/fanout";
+import { markCampaignProcessing } from "./repo/campaigns";
 import { getLeadDoc } from "./repo/docs";
 
 export async function handleLeadsCsv(job: LeadsCsvJob): Promise<void> {
@@ -28,6 +29,10 @@ export async function handleLeadsCsv(job: LeadsCsvJob): Promise<void> {
 
 	const metadata = doc.metadata ?? {};
 	const campaignId = job.campaignId || doc.campaignId;
+
+	// This is the first step of the import branch: mark the campaign as
+	// processing before the flow starts (no-op unless it is still pending).
+	await markCampaignProcessing(campaignId);
 
 	if (doc.status === "parsed") {
 		await ensureImportStep(campaignId);

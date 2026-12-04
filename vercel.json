@@ -50,5 +50,17 @@
       "maxDuration": 300,
       "memory": 1024
     }
+  },
+  "schedules": {
+    "campaign-completed": {
+      "schedule": "*/15 * * * *",
+      "path": "/api/cron/campaign-completed",
+      "requestMethod": "GET"
+    },
+    "campaign-failed": {
+      "schedule": "*/15 * * * *",
+      "path": "/api/cron/campaign-failed",
+      "requestMethod": "GET"
+    }
   }
 }

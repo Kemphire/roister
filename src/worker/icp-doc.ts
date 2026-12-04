@@ -8,6 +8,7 @@ import {
 	startIcpParseStep,
 } from "./icp/step-state";
 import { logger } from "./logger";
+import { markCampaignProcessing } from "./repo/campaigns";
 import { getIcpDoc } from "./repo/docs";
 
 export type IcpDocOutcome = {
@@ -21,6 +22,10 @@ export async function handleIcpDoc(job: IcpDocJob): Promise<IcpDocOutcome> {
 
 	const metadata = doc.metadata ?? {};
 	const campaignId = job.campaignId;
+
+	// This is the first step of the ICP branch: mark the campaign as processing
+	// before the flow starts (no-op unless it is still pending).
+	await markCampaignProcessing(campaignId);
 
 	if (doc.status === "parsed") {
 		const pageCount =
