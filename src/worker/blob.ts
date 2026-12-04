@@ -24,32 +24,11 @@ export async function fetchBlobHead(
 		);
 	}
 
-	if (!response.body) return "";
-
-	const reader = response.body.getReader();
-	const decoder = new TextDecoder();
-	let received = 0;
-	let text = "";
-
-	try {
-		while (received < maxBytes) {
-			const { done, value } = await reader.read();
-			if (done) break;
-			if (!value) continue;
-
-			const remaining = maxBytes - received;
-			const chunk =
-				value.byteLength > remaining ? value.subarray(0, remaining) : value;
-			received += chunk.byteLength;
-			text += decoder.decode(chunk, { stream: true });
-		}
-
-		text += decoder.decode();
-	} finally {
-		await reader.cancel().catch(() => {});
-	}
-
-	return text;
+	// Buffer the response instead of reading a partial stream and cancelling it.
+	// Next.js patches server-side fetch, and the reader/cancel path can stall on
+	// its wrapped response stream (the full-body fetchBlobBytes path is reliable).
+	const bytes = new Uint8Array(await response.arrayBuffer());
+	return new TextDecoder().decode(bytes.subarray(0, maxBytes));
 }
 
 export async function putMarkdown(pathname: string, markdown: string) {
