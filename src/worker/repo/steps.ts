@@ -8,6 +8,10 @@ import {
 } from "@db/schema/campaign";
 import { leadStepResults, leadsTable } from "@db/schema/leads";
 import { and, eq, type SQL, sql } from "drizzle-orm";
+import {
+	markCampaignCompletedIfAllStepsCompleted,
+	markCampaignFailedIfAnyStepFailed,
+} from "./campaigns";
 
 export const validStepKeys: readonly CampaignStepKey[] =
 	campaignStepsEnum.enumValues;
@@ -76,10 +80,13 @@ export async function markStepCompleted(
 		patch.metadata = sql`coalesce(${campaignSteps.metadata}, '{}'::jsonb) || ${JSON.stringify(metadata)}::jsonb`;
 	}
 
-	await db
-		.update(campaignSteps)
-		.set(patch)
-		.where(stepWhere(campaignId, stepKey));
+	await db.transaction(async (tx) => {
+		await tx
+			.update(campaignSteps)
+			.set(patch)
+			.where(stepWhere(campaignId, stepKey));
+		await markCampaignCompletedIfAllStepsCompleted(tx, campaignId);
+	});
 }
 
 export async function markStepFailed(
@@ -87,14 +94,17 @@ export async function markStepFailed(
 	stepKey: CampaignStepKey,
 	message: string,
 ): Promise<void> {
-	await db
-		.update(campaignSteps)
-		.set({
-			status: "failed",
-			lastError: message,
-			updatedAt: new Date(),
-		})
-		.where(stepWhere(campaignId, stepKey));
+	await db.transaction(async (tx) => {
+		await tx
+			.update(campaignSteps)
+			.set({
+				status: "failed",
+				lastError: message,
+				updatedAt: new Date(),
+			})
+			.where(stepWhere(campaignId, stepKey));
+		await markCampaignFailedIfAnyStepFailed(tx, campaignId);
+	});
 }
 
 /**
