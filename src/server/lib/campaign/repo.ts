@@ -3,6 +3,7 @@ import {
 	type Campaign,
 	type CampaignInput,
 	type CampaignStep,
+	campaignPrompts,
 	campaignSteps,
 	campaignsTable,
 } from "@db/schema/campaign";
@@ -175,6 +176,27 @@ export async function getOverviewCounts(
 		droppedDomainMismatch: Number(resultRow?.droppedDomainMismatch ?? 0),
 		finalQualifiedLeads: Number(leadRow?.bothFitTrue ?? 0),
 	};
+}
+
+export type ActivePrompt = {
+	kind: "company_fit" | "title_fit";
+	content: string | null;
+};
+
+/** The campaign's current (isActive) prompt of each kind, if generated. */
+export async function getActivePrompts(
+	ex: DBExecutor,
+	campaignId: string,
+): Promise<ActivePrompt[]> {
+	return await ex
+		.select({ kind: campaignPrompts.kind, content: campaignPrompts.content })
+		.from(campaignPrompts)
+		.where(
+			and(
+				eq(campaignPrompts.campaignId, campaignId),
+				eq(campaignPrompts.isActive, true),
+			),
+		);
 }
 
 export async function insertCampaign(ex: DBExecutor, input: CampaignInput) {

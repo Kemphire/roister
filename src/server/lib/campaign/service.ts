@@ -15,6 +15,7 @@ import {
 	createIcpFile as createIcpFileRepo,
 	createLeadCsvFile as createLeadCsvFileRepo,
 	deleteCampaign as deleteCampaignRepo,
+	getActivePrompts as getActivePromptsRepo,
 	getCampaignById as getCampaignByIdRepo,
 	getCampaignSteps as getCampaignStepsRepo,
 	getCampaigns as getCampaignsRepo,
@@ -78,6 +79,26 @@ export async function getCampaignDetail(userId: string, id: string) {
 				titleFitTrue: fitCounts.titleFitTrue,
 			},
 			progress: computeProgress(sortedSteps),
+		};
+	});
+}
+
+/**
+ * Both active prompts of a campaign. Fields are null while prompt_gen hasn't
+ * produced that prompt yet, so the UI can render an empty state instead of
+ * failing.
+ */
+export async function getCampaignPrompts(userId: string, id: string) {
+	return await db.transaction(async (tx) => {
+		const campaign = await getCampaignByIdRepo(tx, userId, id);
+		const prompts = await getActivePromptsRepo(tx, campaign.id);
+
+		return {
+			companyFitPrompt:
+				prompts.find((prompt) => prompt.kind === "company_fit")?.content ??
+				null,
+			titleFitPrompt:
+				prompts.find((prompt) => prompt.kind === "title_fit")?.content ?? null,
 		};
 	});
 }

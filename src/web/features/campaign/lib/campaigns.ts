@@ -16,6 +16,45 @@ export type CampaignDetail = {
 	progress: number;
 };
 
+export type CampaignOverviewCounts = {
+	/** import step: every CSV data row processed */
+	totalImported: number;
+	/** import step: rows inserted as leads */
+	importedPassed: number;
+	/** import step rows dropped for a blank email column */
+	droppedBlankEmails: number;
+	/** preprocessing drops with verdict "malformed" */
+	droppedMalformedEmails: number;
+	/** preprocessing drops with verdict "duplicate" */
+	droppedDuplicates: number;
+	/** preprocessing step: leads accepted after cleaning */
+	afterCleaning: number;
+	/** leads.companyFit is true */
+	companyFitted: number;
+	/** leads.titleFit is true */
+	titleFitted: number;
+	/** post_fit_check drops with verdict "personal_email" */
+	droppedPersonalEmail: number;
+	/** post_fit_check drops with verdict "domain_mismatch" */
+	droppedDomainMismatch: number;
+	/** leads where companyFit and titleFit are both true */
+	finalQualifiedLeads: number;
+};
+
+export type CampaignOverview = {
+	campaign: {
+		id: string;
+		name: string;
+		status: Campaign["status"];
+	};
+	overview: CampaignOverviewCounts;
+};
+
+export type CampaignPrompts = {
+	companyFitPrompt: string | null;
+	titleFitPrompt: string | null;
+};
+
 export async function listCampaigns(
 	page = 1,
 	limit = 10,
@@ -57,6 +96,24 @@ export async function getCampaign(id: string): Promise<CampaignDetail> {
 	// Dates serialize to strings over JSON; the UI never treats them as Date.
 	// throwIfNotOk guarantees the success variant of the union.
 	return (await res.json()) as unknown as CampaignDetail;
+}
+
+export async function getCampaignPrompts(id: string): Promise<CampaignPrompts> {
+	const res = await api.campaigns[":id"].prompt.$get({ param: { id } });
+	await throwIfNotOk(res, "Load prompts failed");
+	// Dates serialize to strings over JSON; the UI never treats them as Date.
+	// throwIfNotOk guarantees the success variant of the union.
+	return (await res.json()) as unknown as CampaignPrompts;
+}
+
+export async function getCampaignOverview(
+	id: string,
+): Promise<CampaignOverview> {
+	const res = await api.campaigns[":id"].overview.$get({ param: { id } });
+	await throwIfNotOk(res, "Load overview failed");
+	// Dates serialize to strings over JSON; the UI never treats them as Date.
+	// throwIfNotOk guarantees the success variant of the union.
+	return (await res.json()) as unknown as CampaignOverview;
 }
 
 export async function pauseCampaign(id: string): Promise<Campaign> {
