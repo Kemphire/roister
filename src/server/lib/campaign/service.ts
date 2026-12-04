@@ -10,6 +10,7 @@ import {
 import type { IcpDoc, LeadDoc } from "@db/schema/docs";
 import { put } from "@vercel/blob";
 import { ConflictError } from "../../error";
+import type { CampaignLeadFilters } from "./repo";
 import {
 	countLeadFit as countLeadFitRepo,
 	createIcpFile as createIcpFileRepo,
@@ -21,6 +22,7 @@ import {
 	getCampaigns as getCampaignsRepo,
 	getOverviewCounts as getOverviewCountsRepo,
 	insertCampaign,
+	listCampaignLeads as listCampaignLeadsRepo,
 	updateCampaign,
 } from "./repo";
 
@@ -100,6 +102,24 @@ export async function getCampaignPrompts(userId: string, id: string) {
 			titleFitPrompt:
 				prompts.find((prompt) => prompt.kind === "title_fit")?.content ?? null,
 		};
+	});
+}
+
+/**
+ * One page of a campaign's leads for the Leads tab. Non-pruned leads only by
+ * default; status "pruned"/"all" opts into pruned rows. Fit filters are
+ * tri-state so unevaluated leads stay visible.
+ */
+export async function getCampaignLeads(
+	userId: string,
+	id: string,
+	filters: CampaignLeadFilters,
+	page: number,
+	limit: number,
+) {
+	return await db.transaction(async (tx) => {
+		const campaign = await getCampaignByIdRepo(tx, userId, id);
+		return await listCampaignLeadsRepo(tx, campaign.id, filters, page, limit);
 	});
 }
 

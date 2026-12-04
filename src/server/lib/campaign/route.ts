@@ -8,12 +8,14 @@ import {
 import {
 	campaignCreateSchema,
 	campaignUpdateSchema,
+	getCampaignLeadsParams,
 	getCampaignsParams,
 } from "./dto";
 import {
 	createCampaign,
 	deleteCampaign,
 	getCampaignDetail,
+	getCampaignLeads,
 	getCampaignOverview,
 	getCampaignPrompts,
 	getCampaigns,
@@ -36,6 +38,25 @@ const app = new Hono()
 		const id = c.req.param("id");
 
 		const response = await getCampaignPrompts(user.id, id);
+		return c.json(response, 200);
+	})
+
+	.get("/:id/leads", sValidator("query", getCampaignLeadsParams), async (c) => {
+		const user = c.get("user");
+		const id = c.req.param("id");
+		const query = c.req.valid("query");
+
+		const response = await getCampaignLeads(
+			user.id,
+			id,
+			{
+				companyFit: query.companyFit,
+				titleFit: query.titleFit,
+				status: query.status,
+			},
+			query.page,
+			query.limit,
+		);
 		return c.json(response, 200);
 	})
 

@@ -55,6 +55,50 @@ export type CampaignPrompts = {
 	titleFitPrompt: string | null;
 };
 
+export type LeadFitFilter = "all" | "fit" | "no_fit" | "unevaluated";
+export type LeadStatusFilter = "all" | "pending" | "pruned";
+
+export type CampaignLead = {
+	id: string;
+	rowNum: number;
+	email: string;
+	firstName: string;
+	organization: string | null;
+	companyFit: boolean | null;
+	titleFit: boolean | null;
+};
+
+export type CampaignLeadsResult = {
+	leads: CampaignLead[];
+	total: number;
+};
+
+export async function getCampaignLeads(
+	id: string,
+	params: {
+		page: number;
+		limit: number;
+		companyFit: LeadFitFilter;
+		titleFit: LeadFitFilter;
+		status: LeadStatusFilter;
+	},
+): Promise<CampaignLeadsResult> {
+	const res = await api.campaigns[":id"].leads.$get({
+		param: { id },
+		query: {
+			page: String(params.page),
+			limit: String(params.limit),
+			companyFit: params.companyFit,
+			titleFit: params.titleFit,
+			status: params.status,
+		},
+	});
+	await throwIfNotOk(res, "Load leads failed");
+	// Dates serialize to strings over JSON; the UI never treats them as Date.
+	// throwIfNotOk guarantees the success variant of the union.
+	return (await res.json()) as unknown as CampaignLeadsResult;
+}
+
 export async function listCampaigns(
 	page = 1,
 	limit = 10,

@@ -14,7 +14,7 @@ import {
 	leadsDocs,
 } from "@db/schema/docs";
 import { leadStepResults, leadsTable } from "@db/schema/leads";
-import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, ne, type SQL, sql } from "drizzle-orm";
 import { NotFoundError } from "../../error";
 
 export async function getCampaigns(
@@ -182,6 +182,93 @@ export type ActivePrompt = {
 	kind: "company_fit" | "title_fit";
 	content: string | null;
 };
+
+export type CampaignLeadFilters = {
+	companyFit: "all" | "fit" | "no_fit" | "unevaluated";
+	titleFit: "all" | "fit" | "no_fit" | "unevaluated";
+	status: "all" | "pending" | "pruned";
+};
+
+export type CampaignLeadItem = {
+	id: string;
+	rowNum: number;
+	email: string;
+	firstName: string;
+	organization: string | null;
+	companyFit: boolean | null;
+	titleFit: boolean | null;
+};
+
+/** Tri-state boolean filter → SQL predicate; "all" adds no condition. */
+function fitCondition(
+	column: typeof leadsTable.companyFit,
+	value: CampaignLeadFilters["companyFit"],
+): SQL | undefined {
+	switch (value) {
+		case "fit":
+			return eq(column, true);
+		case "no_fit":
+			return eq(column, false);
+		case "unevaluated":
+			return isNull(column);
+	}
+}
+
+/** "pending" excludes pruned leads; "pruned"/"all" opt into them. */
+function statusCondition(
+	value: CampaignLeadFilters["status"],
+): SQL | undefined {
+	switch (value) {
+		case "pending":
+			return ne(leadsTable.status, "pruned");
+		case "pruned":
+			return eq(leadsTable.status, "pruned");
+	}
+}
+
+function campaignLeadWhere(campaignId: string, filters: CampaignLeadFilters) {
+	const conditions: (SQL | undefined)[] = [
+		eq(leadsTable.campaignId, campaignId),
+		isNull(leadsTable.deletedAt),
+		fitCondition(leadsTable.companyFit, filters.companyFit),
+		fitCondition(leadsTable.titleFit, filters.titleFit),
+		statusCondition(filters.status),
+	];
+	return and(...conditions);
+}
+
+/** One page of campaign leads plus the filtered total, for pagination. */
+export async function listCampaignLeads(
+	ex: DBExecutor,
+	campaignId: string,
+	filters: CampaignLeadFilters,
+	page: number,
+	limit: number,
+): Promise<{ leads: CampaignLeadItem[]; total: number }> {
+	const where = campaignLeadWhere(campaignId, filters);
+	const offset = (page - 1) * limit;
+
+	const [leads, [countRow]] = await Promise.all([
+		ex
+			.select({
+				id: leadsTable.id,
+				rowNum: leadsTable.rowNum,
+				email: leadsTable.email,
+				firstName: leadsTable.firstName,
+				organization: leadsTable.organization,
+				companyFit: leadsTable.companyFit,
+				titleFit: leadsTable.titleFit,
+			})
+			.from(leadsTable)
+			.where(where)
+			.orderBy(asc(leadsTable.rowNum))
+			.limit(limit)
+			.offset(offset),
+		ex.select({ total: sql<number>`count(*)` }).from(leadsTable).where(where),
+	]);
+
+	return { leads, total: Number(countRow?.total ?? 0) };
+}
 
 /** The campaign's current (isActive) prompt of each kind, if generated. */
 export async function getActivePrompts(

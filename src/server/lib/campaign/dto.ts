@@ -37,3 +37,36 @@ export const campaignCreateSchema = v.object({
 export const campaignUpdateSchema = v.object({
 	newStatus: v.picklist(["paused", "pending"]),
 });
+
+// Fit filters are tri-state: "unevaluated" matches leads the fit step hasn't
+// reached yet (fit column is null).
+export const fitFilterSchema = v.picklist([
+	"all",
+	"fit",
+	"no_fit",
+	"unevaluated",
+]);
+
+export const statusFilterSchema = v.picklist(["all", "pending", "pruned"]);
+
+export const getCampaignLeadsParams = v.object({
+	limit: v.pipe(
+		v.optional(v.string(), "50"),
+		v.transform(Number),
+		v.number(),
+		v.integer(),
+		v.minValue(1),
+		v.maxValue(200),
+	),
+	page: v.pipe(
+		v.optional(v.string(), "1"),
+		v.transform(Number),
+		v.number(),
+		v.integer(),
+		v.minValue(1),
+	),
+	companyFit: v.optional(fitFilterSchema, "all"),
+	titleFit: v.optional(fitFilterSchema, "all"),
+	// Defaults to pending-only (non-pruned); "pruned"/"all" opt into pruned leads.
+	status: v.optional(statusFilterSchema, "pending"),
+});
