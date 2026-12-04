@@ -5,7 +5,9 @@ import {
 	type IcpDocJob,
 	LEADS_CSV_TOPIC,
 	type LeadsCsvJob,
+	PREPROCESS_TOPIC,
 	PROMPT_GEN_TOPIC,
+	type PreprocessJob,
 	type PromptGenJob,
 } from "./types";
 
@@ -40,6 +42,22 @@ export async function publishPromptGen(job: PromptGenJob) {
 	logger.info(
 		{ messageId, campaignId: job.campaignId },
 		"published prompt gen job",
+	);
+	return messageId;
+}
+
+export async function publishPreprocessing(job: PreprocessJob) {
+	const { messageId } = await queue.send(PREPROCESS_TOPIC, job, {
+		idempotencyKey: `preprocess:${job.campaignId}:${job.fromRow}`,
+	});
+	logger.info(
+		{
+			messageId,
+			campaignId: job.campaignId,
+			fromRow: job.fromRow,
+			toRow: job.toRow,
+		},
+		"published preprocessing job",
 	);
 	return messageId;
 }

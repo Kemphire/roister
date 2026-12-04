@@ -21,6 +21,13 @@
       ],
       "maxDuration": 300,
       "memory": 1024
+    },
+    "app/api/queue/preprocess/route.ts": {
+      "experimentalTriggers": [
+        { "type": "queue/v2beta", "topic": "preprocess-lead-process" }
+      ],
+      "maxDuration": 300,
+      "memory": 1024
     }
   }
 }

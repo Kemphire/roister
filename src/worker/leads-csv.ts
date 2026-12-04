@@ -19,6 +19,7 @@ import {
 	startImportStep,
 } from "./leads/step-state";
 import { logger } from "./logger";
+import { fanoutPreprocessing } from "./preprocess/fanout";
 import { getLeadDoc } from "./repo/docs";
 
 export async function handleLeadsCsv(job: LeadsCsvJob): Promise<void> {
@@ -42,6 +43,7 @@ export async function handleLeadsCsv(job: LeadsCsvJob): Promise<void> {
 		} else {
 			await completeImportStep(campaignId);
 		}
+		await fanoutPreprocessing(campaignId, rowCounts?.passed ?? 0);
 		logger.info({ leadDocId: doc.id }, "lead doc already parsed");
 		return;
 	}
@@ -132,6 +134,8 @@ export async function handleLeadsCsv(job: LeadsCsvJob): Promise<void> {
 			},
 			droppedReasons,
 		);
+
+		await fanoutPreprocessing(campaignId, counts.passed);
 
 		logger.info(
 			{

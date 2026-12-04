@@ -17,8 +17,16 @@ export type PromptGenJob = {
 	icpDocId: string;
 };
 
+export type PreprocessJob = {
+	campaignId: string;
+	fromRow: number;
+	toRow: number;
+};
+
 export const ICP_DOC_TOPIC = "icp-doc-process";
 
 export const LEADS_CSV_TOPIC = "leads-csv-process";
 
 export const PROMPT_GEN_TOPIC = "prompt-gen-process";
+
+export const PREPROCESS_TOPIC = "preprocess-lead-process";

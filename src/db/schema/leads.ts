@@ -12,7 +12,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { campaignPrompts, campaignStepsEnum, campaignsTable } from "./campaign";
 
-export type Status = "pending" | "fit" | "not_fit" | "pruned" | "invalid";
+export type Status = "pending" | "fit" | "not_fit" | "pruned";
 
 export type LeadMetadata = {
 	extra?: Record<string, string>;
