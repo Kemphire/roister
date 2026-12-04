@@ -70,3 +70,9 @@ export const getCampaignLeadsParams = v.object({
 	// Defaults to pending-only (non-pruned); "pruned"/"all" opt into pruned leads.
 	status: v.optional(statusFilterSchema, "pending"),
 });
+
+// CSV export takes the same tri-state filters as the leads list, without paging.
+export const exportLeadsParams = v.omit(getCampaignLeadsParams, [
+	"page",
+	"limit",
+]);

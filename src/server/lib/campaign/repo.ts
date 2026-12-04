@@ -282,6 +282,33 @@ export async function listCampaignLeads(
 	return { leads, total: Number(countRow?.total ?? 0) };
 }
 
+export type LeadExportRow = {
+	email: string;
+	firstName: string;
+	organization: string | null;
+	companyFit: boolean | null;
+	titleFit: boolean | null;
+};
+
+/** All matching leads for CSV export, in import order. No pagination. */
+export async function getExportLeads(
+	ex: DBExecutor,
+	campaignId: string,
+	filters: CampaignLeadFilters,
+): Promise<LeadExportRow[]> {
+	return await ex
+		.select({
+			email: leadsTable.email,
+			firstName: leadsTable.firstName,
+			organization: leadsTable.organization,
+			companyFit: leadsTable.companyFit,
+			titleFit: leadsTable.titleFit,
+		})
+		.from(leadsTable)
+		.where(campaignLeadWhere(campaignId, filters))
+		.orderBy(asc(leadsTable.rowNum));
+}
+
 /** The campaign's current (isActive) prompt of each kind, if generated. */
 export async function getActivePrompts(
 	ex: DBExecutor,

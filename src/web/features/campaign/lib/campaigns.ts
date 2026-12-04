@@ -105,6 +105,39 @@ export async function getCampaignLeads(
 	return (await res.json()) as unknown as CampaignLeadsResult;
 }
 
+export async function exportCampaignLeads(
+	id: string,
+	params: {
+		companyFit: LeadFitFilter;
+		titleFit: LeadFitFilter;
+		status: LeadStatusFilter;
+	},
+): Promise<void> {
+	const res = await api.campaigns[":id"].leads.export.$get({
+		param: { id },
+		query: {
+			companyFit: params.companyFit,
+			titleFit: params.titleFit,
+			status: params.status,
+		},
+	});
+	await throwIfNotOk(res, "Export leads failed");
+	const blob = await res.blob();
+	// Parse filename from Content-Disposition, fallback "leads.csv".
+	const fileName =
+		/^attachment; filename="([^"]+)"$/.exec(
+			res.headers.get("content-disposition") ?? "",
+		)?.[1] ?? "leads.csv";
+	const url = URL.createObjectURL(blob);
+	const anchor = document.createElement("a");
+	anchor.href = url;
+	anchor.download = fileName;
+	document.body.appendChild(anchor);
+	anchor.click();
+	anchor.remove();
+	URL.revokeObjectURL(url);
+}
+
 export async function listCampaigns(
 	page = 1,
 	limit = 10,

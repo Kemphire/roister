@@ -20,6 +20,7 @@ import {
 	getCampaignById as getCampaignByIdRepo,
 	getCampaignSteps as getCampaignStepsRepo,
 	getCampaigns as getCampaignsRepo,
+	getExportLeads as getExportLeadsRepo,
 	getLatestIcpDoc as getLatestIcpDocRepo,
 	getLatestLeadDoc as getLatestLeadDocRepo,
 	getOverviewCounts as getOverviewCountsRepo,
@@ -159,6 +160,64 @@ export async function getCampaignLeads(
 		const campaign = await getCampaignByIdRepo(tx, userId, id);
 		return await listCampaignLeadsRepo(tx, campaign.id, filters, page, limit);
 	});
+}
+
+/**
+ * The whole campaign's matching leads as a CSV download, using the same
+ * tri-state filters as the leads list. Only UI-visible columns are exported.
+ */
+export async function exportCampaignLeads(
+	userId: string,
+	id: string,
+	filters: CampaignLeadFilters,
+): Promise<{ csv: string; fileName: string }> {
+	return await db.transaction(async (tx) => {
+		const campaign = await getCampaignByIdRepo(tx, userId, id);
+		const rows = await getExportLeadsRepo(tx, campaign.id, filters);
+
+		const csv = [
+			csvRow(["Email", "First Name", "Company", "Company Fit", "Title Fit"]),
+			...rows.map((row) =>
+				csvRow([
+					row.email,
+					row.firstName,
+					row.organization ?? "",
+					fitLabel(row.companyFit),
+					fitLabel(row.titleFit),
+				]),
+			),
+		].join("\n");
+
+		return { csv, fileName: leadsExportFileName(campaign.name) };
+	});
+}
+
+/** Fit booleans as the UI labels; null means the step hasn't reached the lead. */
+function fitLabel(fit: boolean | null): string {
+	if (fit === null) return "";
+	return fit ? "Fit" : "No Fit";
+}
+
+/**
+ * Quote a field only when it contains a comma, quote, or newline; inner
+ * quotes are doubled per RFC 4180.
+ */
+function csvField(value: string): string {
+	if (!/[",\n\r]/.test(value)) return value;
+	return `"${value.replaceAll('"', '""')}"`;
+}
+
+function csvRow(fields: string[]): string {
+	return fields.map(csvField).join(",");
+}
+
+/** Campaign name → [a-z0-9-_] slug for the download filename. */
+function leadsExportFileName(campaignName: string): string {
+	const slug = campaignName
+		.toLowerCase()
+		.replaceAll(/[^a-z0-9-_]+/g, "-")
+		.replace(/^-+|-+$/g, "");
+	return `${slug || "campaign"}-leads.csv`;
 }
 
 /**

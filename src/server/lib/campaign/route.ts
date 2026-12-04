@@ -8,12 +8,14 @@ import {
 import {
 	campaignCreateSchema,
 	campaignUpdateSchema,
+	exportLeadsParams,
 	getCampaignLeadsParams,
 	getCampaignsParams,
 } from "./dto";
 import {
 	createCampaign,
 	deleteCampaign,
+	exportCampaignLeads,
 	getCampaignDetail,
 	getCampaignFiles,
 	getCampaignLeads,
@@ -68,6 +70,26 @@ const app = new Hono()
 		);
 		return c.json(response, 200);
 	})
+
+	.get(
+		"/:id/leads/export",
+		sValidator("query", exportLeadsParams),
+		async (c) => {
+			const user = c.get("user");
+			const id = c.req.param("id");
+			const query = c.req.valid("query");
+
+			const { csv, fileName } = await exportCampaignLeads(user.id, id, {
+				companyFit: query.companyFit,
+				titleFit: query.titleFit,
+				status: query.status,
+			});
+			return c.body(csv, 200, {
+				"Content-Type": "text/csv; charset=utf-8",
+				"Content-Disposition": `attachment; filename="${fileName}"`,
+			});
+		},
+	)
 
 	.get("/:id/overview", async (c) => {
 		const user = c.get("user");

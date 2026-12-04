@@ -1,6 +1,6 @@
 "use client";
 
-import { WarningCircleIcon } from "@phosphor-icons/react";
+import { DownloadSimpleIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import { LeadsTable } from "@/features/campaign/components/LeadsTable";
 import { Pagination } from "@/features/campaign/components/Pagination";
 import {
 	type CampaignLead,
+	exportCampaignLeads,
 	getCampaignLeads,
 } from "@/features/campaign/lib/campaigns";
 
@@ -35,6 +36,8 @@ export default function CampaignLeadsPage() {
 	} | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const [loading, setLoading] = useState(true);
+	const [exporting, setExporting] = useState(false);
+	const [exportError, setExportError] = useState<string | null>(null);
 
 	const load = useCallback(async () => {
 		try {
@@ -61,6 +64,18 @@ export default function CampaignLeadsPage() {
 		// Filter changes always jump back to the first page.
 		setPage(1);
 	};
+
+	const exportLeads = useCallback(async () => {
+		setExporting(true);
+		setExportError(null);
+		try {
+			await exportCampaignLeads(id, filters);
+		} catch (err) {
+			setExportError(
+				err instanceof Error ? err.message : "Export leads failed",
+			);
+		}
+	}, [id, filters]);
 
 	if (loading && !result) {
 		return (
@@ -128,7 +143,26 @@ export default function CampaignLeadsPage() {
 				loading ? "space-y-6 opacity-60 pointer-events-none" : "space-y-6"
 			}
 		>
-			<LeadsFilters filters={filters} onChange={changeFilters} />
+			<div className="flex flex-wrap items-center justify-between gap-3">
+				<LeadsFilters filters={filters} onChange={changeFilters} />
+				<Button
+					type="button"
+					variant="outline"
+					disabled={exporting}
+					onClick={() => {
+						void exportLeads().finally(() => setExporting(false));
+					}}
+				>
+					<DownloadSimpleIcon size={16} />
+					Export CSV
+				</Button>
+			</div>
+
+			{exportError && result.leads.length > 0 ? (
+				<Card role="alert" className="p-3">
+					<p className="text-sm text-red-600">{exportError}</p>
+				</Card>
+			) : null}
 
 			{result.leads.length === 0 ? (
 				<Card className="p-10 text-center">
