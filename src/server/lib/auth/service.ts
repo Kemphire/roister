@@ -9,6 +9,7 @@ import {
 	fetchRefreshToken,
 	fetchUser,
 	fetchUserById,
+	revokeUserRefreshTokens,
 } from "./repo";
 import {
 	createAccessToken,
@@ -71,6 +72,10 @@ export async function login(input: LoginInput): Promise<AuthOutput> {
 
 	const accessToken = await createAccessToken(user.id, user.email, user.name);
 	return { accessToken, refreshToken: rawRefreshToken };
+}
+
+export async function logout(userId: string): Promise<void> {
+	await revokeUserRefreshTokens(userId, db);
 }
 
 export async function refresh(input: RefreshInput): Promise<AuthOutput> {

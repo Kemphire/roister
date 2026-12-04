@@ -10,3 +10,8 @@ export async function signup(input: SignupInput): Promise<void> {
 	const res = await api.auth.signup.$post({ json: input });
 	await throwIfNotOk(res, "Signup failed");
 }
+
+export async function logout(): Promise<void> {
+	const res = await api.auth.logout.$post();
+	await throwIfNotOk(res, "Logout failed");
+}

@@ -1,10 +1,10 @@
 import { sValidator } from "@hono/standard-validator";
 import { Hono } from "hono";
-import { setCookie } from "hono/cookie";
+import { deleteCookie, setCookie } from "hono/cookie";
 import { env } from "../../config";
 import { loginReqSchema, refreshReqSchema, signupReqSchema } from "./dto";
 import { REFRESH_PATH, requireAuth } from "./middleware";
-import { login, refresh, signup } from "./service";
+import { login, logout, refresh, signup } from "./service";
 
 const app = new Hono()
 	.post("/signup", sValidator("json", signupReqSchema), async (c) => {
@@ -62,6 +62,14 @@ const app = new Hono()
 			path: "/",
 			maxAge: env.accessTokenExpiry * 60,
 		});
+		return c.body(null, 204);
+	})
+	.post("/logout", requireAuth, async (c) => {
+		const user = c.get("user");
+		await logout(user.id);
+		// Paths must match how the cookies were set above.
+		deleteCookie(c, "refresh-token", { path: REFRESH_PATH });
+		deleteCookie(c, "access-token", { path: "/" });
 		return c.body(null, 204);
 	})
 	.post("/me", requireAuth, async (c) => {

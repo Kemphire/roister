@@ -33,9 +33,6 @@ type DragState = {
 const linkBase =
 	"group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900";
 
-const linkDisabled =
-	"relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-neutral-600";
-
 const linkActive =
 	"bg-primary/10 font-medium text-primary hover:bg-primary/10 hover:text-primary";
 
@@ -45,6 +42,7 @@ export function DashboardSidebar({
 }: DashboardSidebarProps) {
 	const pathname = usePathname();
 	const isActive = pathname === "/dashboard";
+	const isSettingsActive = pathname.startsWith("/dashboard/settings");
 	const dragState = useRef<DragState | null>(null);
 	const [isDragging, setIsDragging] = useState(false);
 
@@ -149,17 +147,22 @@ export function DashboardSidebar({
 					/>
 					<span className="min-w-0 truncate">Campaigns</span>
 				</Link>
-				<span
-					aria-disabled="true"
-					title="Coming soon"
-					className={cn(linkDisabled, "cursor-not-allowed opacity-60")}
+				<Link
+					href="/dashboard/settings"
+					className={cn(linkBase, isSettingsActive && linkActive)}
 				>
 					<GearIcon
 						size={18}
-						className="shrink-0 text-neutral-400 transition-colors"
+						weight={isSettingsActive ? "fill" : "regular"}
+						className={cn(
+							"shrink-0 transition-colors",
+							isSettingsActive
+								? "text-primary"
+								: "text-neutral-400 group-hover:text-neutral-600",
+						)}
 					/>
 					<span className="min-w-0 truncate">Settings</span>
-				</span>
+				</Link>
 			</nav>
 
 			{/* biome-ignore lint/a11y/useSemanticElements: the resize handle needs pointer handlers and focus, so it cannot be a static <hr>. */}

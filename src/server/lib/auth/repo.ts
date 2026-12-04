@@ -7,7 +7,7 @@ import {
 	type UserInput,
 	usersTable,
 } from "@db/schema/user";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 
 export async function createUser(
 	input: UserInput,
@@ -47,6 +47,18 @@ export async function fetchUserById(
 		.where(eq(usersTable.id, id))
 		.limit(1);
 	return user;
+}
+
+export async function revokeUserRefreshTokens(
+	userId: string,
+	ex: DBExecutor,
+): Promise<void> {
+	await ex
+		.update(refreshTokens)
+		.set({ revokedAt: new Date() })
+		.where(
+			and(eq(refreshTokens.userId, userId), isNull(refreshTokens.revokedAt)),
+		);
 }
 
 export async function fetchRefreshToken(
