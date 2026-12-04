@@ -23,6 +23,18 @@ export type PreprocessJob = {
 	toRow: number;
 };
 
+export type CompanyFitJob = {
+	campaignId: string;
+	fromRow: number;
+	toRow: number;
+};
+
+export type TitleFitJob = {
+	campaignId: string;
+	fromRow: number;
+	toRow: number;
+};
+
 export const ICP_DOC_TOPIC = "icp-doc-process";
 
 export const LEADS_CSV_TOPIC = "leads-csv-process";
@@ -30,3 +42,7 @@ export const LEADS_CSV_TOPIC = "leads-csv-process";
 export const PROMPT_GEN_TOPIC = "prompt-gen-process";
 
 export const PREPROCESS_TOPIC = "preprocess-lead-process";
+
+export const COMPANY_FIT_TOPIC = "company-fit-process";
+
+export const TITLE_FIT_TOPIC = "title-fit-process";

@@ -28,6 +28,20 @@
       ],
       "maxDuration": 300,
       "memory": 1024
+    },
+    "app/api/queue/company-fit/route.ts": {
+      "experimentalTriggers": [
+        { "type": "queue/v2beta", "topic": "company-fit-process" }
+      ],
+      "maxDuration": 300,
+      "memory": 1024
+    },
+    "app/api/queue/title-fit/route.ts": {
+      "experimentalTriggers": [
+        { "type": "queue/v2beta", "topic": "title-fit-process" }
+      ],
+      "maxDuration": 300,
+      "memory": 1024
     }
   }
 }

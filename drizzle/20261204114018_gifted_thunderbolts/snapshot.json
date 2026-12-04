@@ -1,0 +1,158 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "aaf60e96-390d-45c3-8010-5ced32f2193e",
+  "prevIds": [
+    "90add908-24d7-4acb-b0eb-4a8c60933391"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "step_batches",
+        "metadata"
+      ],
+      "writes": [
+        "s|col|public.step_batches.metadata",
+        "n|col|public.step_batches.metadata",
+        "e|col|public.step_batches.metadata"
+      ],
+      "reads": [
+        "n|tbl|public.step_batches",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "leads",
+        "company_fit"
+      ],
+      "writes": [
+        "s|col|public.leads.company_fit",
+        "n|col|public.leads.company_fit",
+        "e|col|public.leads.company_fit"
+      ],
+      "reads": [
+        "n|tbl|public.leads",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "leads",
+        "title_fit"
+      ],
+      "writes": [
+        "s|col|public.leads.title_fit",
+        "n|col|public.leads.title_fit",
+        "e|col|public.leads.title_fit"
+      ],
+      "reads": [
+        "n|tbl|public.leads",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "leads",
+        "leads_campaign_company_fit_true_idx"
+      ],
+      "writes": [
+        "s|idx|public.leads_campaign_company_fit_true_idx",
+        "n|idx|public.leads_campaign_company_fit_true_idx",
+        "e|idx|public.leads_campaign_company_fit_true_idx",
+        "n|rel|public.leads_campaign_company_fit_true_idx"
+      ],
+      "reads": [
+        "n|tbl|public.leads",
+        "n|sch|public",
+        "n|col|public.leads.campaignId"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "step_batches",
+        "name": "metadata",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "leads",
+        "name": "company_fit",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "leads",
+        "name": "title_fit",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "leads",
+        "name": "leads_campaign_company_fit_true_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "campaignId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"company_fit\" is true",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

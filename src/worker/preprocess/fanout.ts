@@ -1,5 +1,5 @@
 import { publishPreprocessing } from "@server/lib/queue";
-import { getLeadBatchSize } from "../config";
+import { env } from "../config";
 import { logger } from "../logger";
 import { completePreprocessingStep } from "./step-state";
 
@@ -13,7 +13,7 @@ export async function fanoutPreprocessing(
 	campaignId: string,
 	totalLeads: number,
 ): Promise<void> {
-	const batchSize = getLeadBatchSize();
+	const batchSize = env.leadBatchSize;
 
 	if (totalLeads <= 0) {
 		// Without this a zero-lead campaign would leave the step pending forever.

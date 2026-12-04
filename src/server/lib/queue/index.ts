@@ -1,6 +1,8 @@
 import { QueueClient } from "@vercel/queue";
 import { logger } from "../../logger";
 import {
+	COMPANY_FIT_TOPIC,
+	type CompanyFitJob,
 	ICP_DOC_TOPIC,
 	type IcpDocJob,
 	LEADS_CSV_TOPIC,
@@ -9,6 +11,8 @@ import {
 	PROMPT_GEN_TOPIC,
 	type PreprocessJob,
 	type PromptGenJob,
+	TITLE_FIT_TOPIC,
+	type TitleFitJob,
 } from "./types";
 
 export const queue = new QueueClient({
@@ -58,6 +62,38 @@ export async function publishPreprocessing(job: PreprocessJob) {
 			toRow: job.toRow,
 		},
 		"published preprocessing job",
+	);
+	return messageId;
+}
+
+export async function publishCompanyFit(job: CompanyFitJob) {
+	const { messageId } = await queue.send(COMPANY_FIT_TOPIC, job, {
+		idempotencyKey: `company-fit:${job.campaignId}:${job.fromRow}`,
+	});
+	logger.info(
+		{
+			messageId,
+			campaignId: job.campaignId,
+			fromRow: job.fromRow,
+			toRow: job.toRow,
+		},
+		"published company fit job",
+	);
+	return messageId;
+}
+
+export async function publishTitleFit(job: TitleFitJob) {
+	const { messageId } = await queue.send(TITLE_FIT_TOPIC, job, {
+		idempotencyKey: `title-fit:${job.campaignId}:${job.fromRow}`,
+	});
+	logger.info(
+		{
+			messageId,
+			campaignId: job.campaignId,
+			fromRow: job.fromRow,
+			toRow: job.toRow,
+		},
+		"published title fit job",
 	);
 	return messageId;
 }

@@ -51,6 +51,26 @@ export async function saveActivePrompts(input: {
 	});
 }
 
+export async function getActivePrompt(
+	campaignId: string,
+	kind: "company_fit" | "title_fit",
+): Promise<{ id: string; content: string } | undefined> {
+	const [row] = await db
+		.select({ id: campaignPrompts.id, content: campaignPrompts.content })
+		.from(campaignPrompts)
+		.where(
+			and(
+				eq(campaignPrompts.campaignId, campaignId),
+				eq(campaignPrompts.kind, kind),
+				eq(campaignPrompts.isActive, true),
+			),
+		)
+		.limit(1);
+
+	if (!row?.content) return undefined;
+	return { id: row.id, content: row.content };
+}
+
 export async function hasActivePrompts(campaignId: string): Promise<boolean> {
 	const [row] = await db
 		.select({ id: campaignPrompts.id })

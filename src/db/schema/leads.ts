@@ -1,4 +1,6 @@
+import { sql } from "drizzle-orm";
 import {
+	boolean,
 	index,
 	integer,
 	jsonb,
@@ -12,7 +14,9 @@ import {
 } from "drizzle-orm/pg-core";
 import { campaignPrompts, campaignStepsEnum, campaignsTable } from "./campaign";
 
-export type Status = "pending" | "fit" | "not_fit" | "pruned";
+// "pruned" leads were dropped by preprocessing; "pending" leads are still in
+// the pipeline. Fit outcomes live in the boolean columns below, not here.
+export type Status = "pending" | "pruned";
 
 export type LeadMetadata = {
 	extra?: Record<string, string>;
@@ -35,6 +39,10 @@ export const leadsTable = pgTable(
 		organization: varchar({ length: 255 }),
 		email: varchar({ length: 1024 }).notNull(),
 		status: varchar({ length: 255 }).$type<Status>().notNull(),
+		// Tri-state fit outcomes: null = not evaluated yet, true/false = verdict.
+		// title_fit only runs on leads with companyFit = true.
+		companyFit: boolean("company_fit"),
+		titleFit: boolean("title_fit"),
 		metadata: jsonb().$type<LeadMetadata>().default({}),
 		createdAt: timestamp().notNull().defaultNow(),
 		updatedAt: timestamp("updated_at").notNull().defaultNow(),
@@ -42,6 +50,11 @@ export const leadsTable = pgTable(
 	},
 	(t) => [
 		unique("leads_campaign_id_row_num_unique").on(t.campaignId, t.rowNum),
+		// Serves the title_fit eligibility query (leads in a row range with
+		// companyFit = true).
+		index("leads_campaign_company_fit_true_idx")
+			.on(t.campaignId)
+			.where(sql`${t.companyFit} is true`),
 	],
 );
 
@@ -74,6 +87,7 @@ export const leadStepResults = pgTable(
 			.$type<
 				| "fit"
 				| "no_fit"
+				| "failed"
 				| "blank_email"
 				| "malformed"
 				| "duplicate"

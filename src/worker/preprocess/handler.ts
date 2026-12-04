@@ -8,7 +8,8 @@ import {
 } from "@db/schema/leads";
 import type { PreprocessJob } from "@server/lib/queue/types";
 import { and, asc, eq, gte, inArray, isNull, lt, lte, sql } from "drizzle-orm";
-import { getLeadBatchSize } from "../config";
+import { env } from "../config";
+import { triggerCompanyFit } from "../fit/fanout";
 import { logger } from "../logger";
 import {
 	aggregatePreprocessingResults,
@@ -56,7 +57,7 @@ export async function handlePreprocess(job: PreprocessJob): Promise<void> {
 		await startPreprocessingStep(campaignId);
 	}
 
-	const batchSize = getLeadBatchSize();
+	const batchSize = env.leadBatchSize;
 	const batchNo = Math.floor((job.fromRow - 1) / batchSize) + 1;
 
 	const batch = await findOrCreateBatch({
@@ -72,7 +73,9 @@ export async function handlePreprocess(job: PreprocessJob): Promise<void> {
 			{ campaignId, batchNo, fromRow: job.fromRow, toRow: job.toRow },
 			"preprocessing batch already completed",
 		);
-		return;
+		// Trigger retry on redelivery (self-guarding): a failed fan-out after
+		// step completion must not leave company_fit pending forever.
+		return void (await triggerCompanyFit(campaignId));
 	}
 
 	try {
@@ -244,6 +247,9 @@ export async function handlePreprocess(job: PreprocessJob): Promise<void> {
 					agg.droppedReasons,
 				);
 				logger.info({ campaignId, ...agg }, "preprocessing step completed");
+
+				// Preprocessing done → company_fit once prompt_gen is done too.
+				await triggerCompanyFit(campaignId);
 			}
 		}
 	} catch (error) {

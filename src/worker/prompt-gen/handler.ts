@@ -1,6 +1,7 @@
 import { generateFitPrompts } from "@ai/generate-prompts";
 import type { PromptGenJob } from "@server/lib/queue/types";
 import { fetchBlobBytes } from "../blob";
+import { triggerCompanyFit } from "../fit/fanout";
 import { logger } from "../logger";
 import { getIcpDoc } from "../repo/docs";
 import { hasActivePrompts, saveActivePrompts } from "../repo/prompts";
@@ -28,7 +29,8 @@ export async function handlePromptGen(job: PromptGenJob): Promise<void> {
 	if (await hasActivePrompts(campaignId)) {
 		await completePromptGenStep(campaignId);
 		logger.info({ campaignId, icpDocId }, "prompts already generated");
-		return;
+		// prompt_gen done → company_fit once preprocessing is done too.
+		return void (await triggerCompanyFit(campaignId));
 	}
 
 	await startPromptGenStep(campaignId);
@@ -66,6 +68,9 @@ export async function handlePromptGen(job: PromptGenJob): Promise<void> {
 			costUsd: result.usage.costUsd,
 			durationMs: result.usage.durationMs,
 		});
+
+		// prompt_gen done → company_fit once preprocessing is done too.
+		await triggerCompanyFit(campaignId);
 
 		logger.info(
 			{

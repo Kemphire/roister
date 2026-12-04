@@ -100,6 +100,19 @@ export const campaignSteps = pgTable(
 	],
 );
 
+// Per-batch LLM accounting for fit-check steps (company_fit / title_fit),
+// summed into the campaign step's metadata when the step completes.
+export type FitBatchMetadata = {
+	model?: string;
+	usage?: {
+		inputTokens: number;
+		outputTokens: number;
+		totalTokens: number;
+	};
+	costUsd?: number;
+	durationMs?: number;
+};
+
 export const stepBatches = pgTable(
 	"step_batches",
 	{
@@ -115,6 +128,7 @@ export const stepBatches = pgTable(
 		startedAt: timestamp(),
 		completedAt: timestamp(),
 		lastError: text(),
+		metadata: jsonb().$type<FitBatchMetadata>().default({}),
 		createdAt: timestamp().notNull().defaultNow(),
 		updatedAt: timestamp("updated_at").notNull().defaultNow(),
 	},
