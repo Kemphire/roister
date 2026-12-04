@@ -63,7 +63,14 @@ async function send(
 	if (!(await refreshCookies()).ok) {
 		// Refresh failed (expired/invalid refresh token): hard-redirect to login.
 		// Full navigation also resets the module-level session cache on reload.
-		window.location.assign("/login");
+		// Skip the redirect on auth pages — navigating to the page we're already
+		// on would reload it and loop forever.
+		if (
+			window.location.pathname !== "/login" &&
+			window.location.pathname !== "/signup"
+		) {
+			window.location.assign("/login");
+		}
 		return res;
 	}
 	// Fresh cookies are stored; the retried request cannot refresh again.
