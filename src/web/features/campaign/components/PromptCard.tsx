@@ -55,7 +55,7 @@ export function PromptCard({
 					)}
 				</button>
 			</div>
-			<div className="mt-4 max-h-80 overflow-y-auto pr-1">
+			<div className="scrollbar-thin mt-4 max-h-80 overflow-y-auto pr-1">
 				<p className="whitespace-pre-wrap text-sm leading-relaxed text-neutral-700">
 					{content}
 				</p>
