@@ -3,7 +3,7 @@ import { Hono } from "hono";
 import { setCookie } from "hono/cookie";
 import { env } from "../../config";
 import { loginReqSchema, refreshReqSchema, signupReqSchema } from "./dto";
-import { requireAuth } from "./middleware";
+import { REFRESH_PATH, requireAuth } from "./middleware";
 import { login, refresh, signup } from "./service";
 
 const app = new Hono()
@@ -14,7 +14,7 @@ const app = new Hono()
 			httpOnly: true,
 			sameSite: "Lax",
 			secure: !env.debug,
-			path: "/auth/refresh",
+			path: REFRESH_PATH,
 			maxAge: env.refreshTokenExpiry * 60 * 60,
 		});
 		setCookie(c, "access-token", accessToken, {
@@ -33,7 +33,7 @@ const app = new Hono()
 			httpOnly: true,
 			sameSite: "Lax",
 			secure: !env.debug,
-			path: "/auth/refresh",
+			path: REFRESH_PATH,
 			maxAge: env.refreshTokenExpiry * 60 * 60,
 		});
 		setCookie(c, "access-token", accessToken, {
@@ -52,7 +52,7 @@ const app = new Hono()
 			httpOnly: true,
 			sameSite: "Lax",
 			secure: !env.debug,
-			path: "/auth/refresh",
+			path: REFRESH_PATH,
 			maxAge: env.refreshTokenExpiry * 60 * 60,
 		});
 		setCookie(c, "access-token", accessToken, {

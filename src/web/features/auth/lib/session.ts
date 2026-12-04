@@ -32,17 +32,6 @@ async function loadSession(): Promise<SessionUser | null> {
 		return null;
 	}
 
-	// Rotation happened server-side (307 to /auth/refresh): fresh cookies are
-	// stored, so re-issue the original request once to get the user.
-	if (res.status === 204) {
-		try {
-			res = await fetchMe();
-		} catch {
-			cached = null;
-			return null;
-		}
-	}
-
 	if (!res.ok) {
 		cached = null;
 		return null;
