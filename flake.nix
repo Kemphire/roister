@@ -20,7 +20,7 @@
       {
         devShells.default = pkgs.mkShell {
           packages = with pkgs; [
-            nodejs_26
+            nodejs_22
             pnpm_12
           ];
 
