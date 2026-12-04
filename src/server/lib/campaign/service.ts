@@ -2,11 +2,14 @@ import { randomUUID } from "node:crypto";
 import { db } from "@db";
 import {
 	type Campaign,
+	type CampaignStep,
+	type CampaignStepKey,
 	campaignSteps,
 	campaignStepsEnum,
 } from "@db/schema/campaign";
 import type { IcpDoc, LeadDoc } from "@db/schema/docs";
 import { put } from "@vercel/blob";
+import { ConflictError } from "../../error";
 import {
 	countLeadFit as countLeadFitRepo,
 	createIcpFile as createIcpFileRepo,
@@ -73,8 +76,38 @@ export async function getCampaignDetail(userId: string, id: string) {
 				companyFitTrue: fitCounts.companyFitTrue,
 				titleFitTrue: fitCounts.titleFitTrue,
 			},
+			progress: computeProgress(sortedSteps),
 		};
 	});
+}
+
+// The five UI progress stages, 20% each. icp_parse and prompt_gen are parallel
+// prerequisites of company_fit, not stages — they don't move the bar.
+const PROGRESS_STAGES: ReadonlySet<CampaignStepKey> = new Set([
+	"import",
+	"preprocessing",
+	"company_fit",
+	"title_fit",
+	"post_fit_check",
+]);
+const STAGE_SLICE = 100 / PROGRESS_STAGES.size; // 20
+
+/**
+ * Completed steps bank their full slice regardless of the counters; the
+ * running step fills its own slice from the live processed/total counters
+ * (kept fresh per batch by the workers). pending/failed steps contribute 0.
+ */
+function computeProgress(steps: CampaignStep[]): number {
+	let progress = 0;
+	for (const step of steps) {
+		if (!PROGRESS_STAGES.has(step.stepKey)) continue;
+		if (step.status === "completed") {
+			progress += STAGE_SLICE;
+		} else if (step.status === "processing" && step.total > 0) {
+			progress += STAGE_SLICE * Math.min(step.processed / step.total, 1);
+		}
+	}
+	return Math.round(progress);
 }
 
 type CampaignCreateInput = {
@@ -115,6 +148,19 @@ export async function patchCampaign(
 	newStatus: "paused" | "pending",
 ) {
 	const campaign = await db.transaction(async (tx) => {
+		// Pausing is only meaningful while the campaign is still moving through
+		// the pipeline; completed/failed/paused campaigns cannot be paused.
+		const existing = await getCampaignByIdRepo(tx, userId, id);
+		if (
+			newStatus === "paused" &&
+			existing.status !== "processing" &&
+			existing.status !== "pending"
+		) {
+			throw new ConflictError(
+				`campaign is ${existing.status} and cannot be paused`,
+			);
+		}
+
 		return await updateCampaign(tx, userId, id, newStatus);
 	});
 	return campaign;
