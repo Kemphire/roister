@@ -4,3 +4,6 @@ drizzle/
 .agents/
 .agent/
 .omp/
+.env*
+.next/
+tsconfig.tsbuildinfo

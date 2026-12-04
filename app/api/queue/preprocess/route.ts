@@ -1,5 +1,5 @@
+import { handleQueueCallback as handleCallback } from "@server/lib/queue/index";
 import type { PreprocessJob } from "@server/lib/queue/types";
-import { handleCallback } from "@vercel/queue";
 import { handlePreprocess } from "@worker/preprocess/handler";
 import { retry } from "@worker/retry";
 

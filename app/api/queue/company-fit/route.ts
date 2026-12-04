@@ -1,5 +1,5 @@
+import { handleQueueCallback as handleCallback } from "@server/lib/queue/index";
 import type { CompanyFitJob } from "@server/lib/queue/types";
-import { handleCallback } from "@vercel/queue";
 import { handleCompanyFit } from "@worker/company-fit/handler";
 import { retry } from "@worker/retry";
 

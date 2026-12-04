@@ -1,6 +1,8 @@
-import { publishPromptGen } from "@server/lib/queue/index";
+import {
+	handleQueueCallback as handleCallback,
+	publishPromptGen,
+} from "@server/lib/queue/index";
 import type { IcpDocJob } from "@server/lib/queue/types";
-import { handleCallback } from "@vercel/queue";
 import { NoExtractableTextError } from "@worker/icp/convert";
 import { handleIcpDoc } from "@worker/icp-doc";
 import { retry } from "@worker/retry";

@@ -1,5 +1,5 @@
+import { handleQueueCallback as handleCallback } from "@server/lib/queue/index";
 import type { LeadsCsvJob } from "@server/lib/queue/types";
-import { handleCallback } from "@vercel/queue";
 import { handleLeadsCsv } from "@worker/leads-csv";
 import { retry } from "@worker/retry";
 

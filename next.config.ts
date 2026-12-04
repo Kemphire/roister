@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
 	serverExternalPackages: [
-		"@neondatabase/serverless",
+		"pg",
 		"pino",
 		"unpdf",
 		"csv-parse",

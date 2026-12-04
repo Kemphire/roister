@@ -1,5 +1,5 @@
+import { handleQueueCallback as handleCallback } from "@server/lib/queue/index";
 import type { PromptGenJob } from "@server/lib/queue/types";
-import { handleCallback } from "@vercel/queue";
 import {
 	handlePromptGen,
 	MissingIcpMarkdownError,

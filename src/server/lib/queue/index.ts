@@ -18,9 +18,21 @@ import {
 } from "./types";
 
 export const queue = new QueueClient({
+	// Queue regions are isolated, so sends must target the same region the
+	// consumer functions run in. Vercel injects VERCEL_REGION at runtime; during
+	// builds/local runs fall back to sin1 instead of silently defaulting to iad1.
+	region: process.env.VERCEL_REGION ?? "sin1",
 	// Outside Vercel there is no deployment to pin to, so local sends don't throw.
 	deploymentId: process.env.VERCEL_DEPLOYMENT_ID ? undefined : null,
 });
+
+/**
+ * The package's top-level handleCallback() builds a default client without a
+ * region, which warns and falls back to iad1 during builds/local runs. Reuse
+ * our region-configured client for every consumer instead.
+ */
+export const handleQueueCallback: QueueClient["handleCallback"] =
+	queue.handleCallback;
 
 export async function publishIcpDocProcessing(job: IcpDocJob) {
 	const { messageId } = await queue.send(ICP_DOC_TOPIC, job, {

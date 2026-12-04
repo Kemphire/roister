@@ -1,51 +1,80 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["sin1"],
   "functions": {
     "app/api/queue/icp-doc/route.ts": {
       "experimentalTriggers": [
-        { "type": "queue/v2beta", "topic": "icp-doc-process" }
+        {
+          "type": "queue/v2beta",
+          "topic": "icp-doc-process",
+          "maxDeliveries": 3
+        }
       ],
       "maxDuration": 300,
       "memory": 2048
     },
     "app/api/queue/leads-csv/route.ts": {
       "experimentalTriggers": [
-        { "type": "queue/v2beta", "topic": "leads-csv-process" }
+        {
+          "type": "queue/v2beta",
+          "topic": "leads-csv-process",
+          "maxDeliveries": 3
+        }
       ],
       "maxDuration": 300,
-      "memory": 2048
+      "memory": 1024
     },
     "app/api/queue/prompt-gen/route.ts": {
       "experimentalTriggers": [
-        { "type": "queue/v2beta", "topic": "prompt-gen-process" }
+        {
+          "type": "queue/v2beta",
+          "topic": "prompt-gen-process",
+          "maxDeliveries": 3
+        }
       ],
       "maxDuration": 300,
       "memory": 1024
     },
     "app/api/queue/preprocess/route.ts": {
       "experimentalTriggers": [
-        { "type": "queue/v2beta", "topic": "preprocess-lead-process" }
+        {
+          "type": "queue/v2beta",
+          "topic": "preprocess-lead-process",
+          "maxDeliveries": 3
+        }
       ],
       "maxDuration": 300,
       "memory": 1024
     },
     "app/api/queue/company-fit/route.ts": {
       "experimentalTriggers": [
-        { "type": "queue/v2beta", "topic": "company-fit-process" }
+        {
+          "type": "queue/v2beta",
+          "topic": "company-fit-process",
+          "maxDeliveries": 3
+        }
       ],
       "maxDuration": 300,
       "memory": 1024
     },
     "app/api/queue/title-fit/route.ts": {
       "experimentalTriggers": [
-        { "type": "queue/v2beta", "topic": "title-fit-process" }
+        {
+          "type": "queue/v2beta",
+          "topic": "title-fit-process",
+          "maxDeliveries": 3
+        }
       ],
       "maxDuration": 300,
       "memory": 1024
     },
     "app/api/queue/post-fit-check/route.ts": {
       "experimentalTriggers": [
-        { "type": "queue/v2beta", "topic": "post-fit-check-process" }
+        {
+          "type": "queue/v2beta",
+          "topic": "post-fit-check-process",
+          "maxDeliveries": 3
+        }
       ],
       "maxDuration": 300,
       "memory": 1024
