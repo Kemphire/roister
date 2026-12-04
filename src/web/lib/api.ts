@@ -2,43 +2,75 @@ import type { AppType } from "@server/app";
 import { hc } from "hono/client";
 import { config } from "./config";
 
+export class ApiError extends Error {
+	status: number;
+	code: string;
+
+	constructor(status: number, code: string, message: string) {
+		super(message);
+		this.name = "ApiError";
+		this.status = status;
+		this.code = code;
+	}
+}
+
+export async function throwIfNotOk(
+	res: Response,
+	fallback: string,
+): Promise<void> {
+	if (res.ok) return;
+	let message = fallback;
+	let code = `HTTP_${res.status}`;
+	try {
+		const data = (await res.json()) as {
+			error?: { code?: string; message?: string };
+		};
+		if (data.error?.message) message = data.error.message;
+		if (data.error?.code) code = data.error.code;
+	} catch {
+		// keep fallback message
+	}
+	throw new ApiError(res.status, code, message);
+}
+
 /**
- * When an access token expires, the server responds 307 -> REFRESH_PATH. The
- * browser follows it (method + body preserved), the refresh endpoint rotates
- * both cookies and answers 204, and we re-issue the original request exactly
- * once. If the refresh itself fails, send the user to /login.
+ * On 401 the access token is expired or invalid: POST /auth/refresh once to
+ * rotate both cookies, then re-issue the original request exactly once. If the
+ * refresh fails, send the user to /login. Concurrent 401s share a single
+ * refresh because the refresh token is single-use (rotated on every call).
  */
+let refreshInflight: Promise<Response> | undefined;
+
+function refreshCookies(): Promise<Response> {
+	refreshInflight ??= fetch(config.refreshPath, {
+		method: "POST",
+		credentials: "include",
+	}).finally(() => {
+		refreshInflight = undefined;
+	});
+	return refreshInflight;
+}
+
 async function send(
 	input: RequestInfo | URL,
 	init: RequestInit | undefined,
-	isRetry: boolean,
+	allowRefresh: boolean,
 ): Promise<Response> {
 	const res = await fetch(input, { ...init, credentials: "include" });
-
-	// A redirect chain that ends on the refresh endpoint means the access token
-	// was expired and the refresh just ran.
-	const endedOnRefresh =
-		res.redirected && new URL(res.url).pathname === config.refreshPath;
-	if (!endedOnRefresh) {
+	if (res.status !== 401 || !allowRefresh) {
 		return res;
 	}
-
-	if (res.ok) {
-		if (isRetry) {
-			// Cannot happen: the retried request carries a fresh access token.
-			return res;
-		}
-		// Refresh succeeded: fresh cookies are stored. Re-issue the original request.
-		return send(input, init, true);
+	if (!(await refreshCookies()).ok) {
+		// Refresh failed (expired/invalid refresh token): hard-redirect to login.
+		// Full navigation also resets the module-level session cache on reload.
+		window.location.assign("/login");
+		return res;
 	}
-
-	// Refresh failed (expired/invalid refresh token): hard-redirect to login.
-	// Full navigation also resets the module-level session cache on reload.
-	window.location.assign("/login");
-	return res;
+	// Fresh cookies are stored; the retried request cannot refresh again.
+	return send(input, init, false);
 }
 
 export const api = hc<AppType>(config.apiUrl, {
 	fetch: (input: RequestInfo | URL, init?: RequestInit) =>
-		send(input, init, false),
+		send(input, init, true),
 }).api;

@@ -15,7 +15,8 @@ type Variables = {
 
 // The Hono app is mounted under /api (basePath("/api")), so the refresh route
 // lives at /api/auth/refresh on the Next.js origin. The refresh-token cookie is
-// scoped to this exact path.
+// scoped to this exact path. Expired access tokens yield a plain 401 JSON —
+// the client refreshes and retries (no server-side redirect).
 export const REFRESH_PATH = "/api/auth/refresh";
 
 export const requireAuth = createMiddleware<{
@@ -35,10 +36,15 @@ export const requireAuth = createMiddleware<{
 	} catch (err) {
 		if (err instanceof errors.JWTExpired) {
 			logger.debug({ err, path: c.req.path }, "access token expired");
-			return c.redirect(REFRESH_PATH, 307);
+		} else {
+			logger.warn(
+				{ err, path: c.req.path },
+				"access token verification failed",
+			);
 		}
-		logger.warn({ err, path: c.req.path }, "access token verification failed");
-		throw err;
+		// 401 (not a redirect): the client POSTs /auth/refresh with the refresh
+		// token and re-issues the original request.
+		throw new UnauthorizedError("access token expired or invalid");
 	}
 
 	await next();

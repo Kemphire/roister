@@ -1,33 +1,5 @@
 import type { LoginInput, SignupInput } from "@server/lib/auth/dto";
-import { api } from "@/lib/api";
-
-export class ApiError extends Error {
-	status: number;
-	code: string;
-
-	constructor(status: number, code: string, message: string) {
-		super(message);
-		this.name = "ApiError";
-		this.status = status;
-		this.code = code;
-	}
-}
-
-async function throwIfNotOk(res: Response, fallback: string): Promise<void> {
-	if (res.ok) return;
-	let message = fallback;
-	let code = `HTTP_${res.status}`;
-	try {
-		const data = (await res.json()) as {
-			error?: { code?: string; message?: string };
-		};
-		if (data.error?.message) message = data.error.message;
-		if (data.error?.code) code = data.error.code;
-	} catch {
-		// keep fallback message
-	}
-	throw new ApiError(res.status, code, message);
-}
+import { api, throwIfNotOk } from "@/lib/api";
 
 export async function login(input: LoginInput): Promise<void> {
 	const res = await api.auth.login.$post({ json: input });
