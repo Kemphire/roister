@@ -12,8 +12,8 @@ import {
 	type LeadDocInput,
 	leadsDocs,
 } from "@db/schema/docs";
-import { leadsTable } from "@db/schema/leads";
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { leadStepResults, leadsTable } from "@db/schema/leads";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { NotFoundError } from "../../error";
 
 export async function getCampaigns(
@@ -82,6 +82,98 @@ export async function countLeadFit(
 	return {
 		companyFitTrue: Number(row?.companyFitTrue ?? 0),
 		titleFitTrue: Number(row?.titleFitTrue ?? 0),
+	};
+}
+
+export type CampaignOverviewCounts = {
+	/** import step: campaignSteps.total — every CSV data row processed */
+	totalImported: number;
+	/** import step: campaignSteps.passed — rows inserted as leads */
+	importedPassed: number;
+	/** import step metadata tally of rows dropped for a blank email column */
+	droppedBlankEmails: number;
+	/** preprocessing drops with verdict "malformed" (invalid email format) */
+	droppedMalformedEmails: number;
+	/** preprocessing drops with verdict "duplicate" */
+	droppedDuplicates: number;
+	/** preprocessing step: campaignSteps.passed — leads accepted after cleaning */
+	afterCleaning: number;
+	/** leads.companyFit is true */
+	companyFitted: number;
+	/** leads.titleFit is true */
+	titleFitted: number;
+	/** post_fit_check drops with verdict "personal_email" */
+	droppedPersonalEmail: number;
+	/** post_fit_check drops with verdict "domain_mismatch" */
+	droppedDomainMismatch: number;
+	/** leads where companyFit and titleFit are both true */
+	finalQualifiedLeads: number;
+};
+
+/** Funnel counters for a completed campaign's overview endpoint. */
+export async function getOverviewCounts(
+	ex: DBExecutor,
+	campaignId: string,
+): Promise<CampaignOverviewCounts> {
+	const stepRows = await ex
+		.select({
+			stepKey: campaignSteps.stepKey,
+			total: campaignSteps.total,
+			passed: campaignSteps.passed,
+			metadata: campaignSteps.metadata,
+		})
+		.from(campaignSteps)
+		.where(
+			and(
+				eq(campaignSteps.campaignId, campaignId),
+				inArray(campaignSteps.stepKey, ["import", "preprocessing"]),
+			),
+		);
+
+	const importStep = stepRows.find((step) => step.stepKey === "import");
+	const preprocessingStep = stepRows.find(
+		(step) => step.stepKey === "preprocessing",
+	);
+
+	const [leadRow] = await ex
+		.select({
+			companyFitTrue: sql<number>`count(*) filter (where ${leadsTable.companyFit} is true)`,
+			titleFitTrue: sql<number>`count(*) filter (where ${leadsTable.titleFit} is true)`,
+			bothFitTrue: sql<number>`count(*) filter (where ${leadsTable.companyFit} is true and ${leadsTable.titleFit} is true)`,
+		})
+		.from(leadsTable)
+		.where(
+			and(eq(leadsTable.campaignId, campaignId), isNull(leadsTable.deletedAt)),
+		);
+
+	const [resultRow] = await ex
+		.select({
+			droppedMalformed: sql<number>`count(*) filter (where ${leadStepResults.stepKey} = 'preprocessing' and ${leadStepResults.status} = 'dropped' and ${leadStepResults.verdict} = 'malformed')`,
+			droppedDuplicate: sql<number>`count(*) filter (where ${leadStepResults.stepKey} = 'preprocessing' and ${leadStepResults.status} = 'dropped' and ${leadStepResults.verdict} = 'duplicate')`,
+			droppedPersonalEmail: sql<number>`count(*) filter (where ${leadStepResults.stepKey} = 'post_fit_check' and ${leadStepResults.status} = 'dropped' and ${leadStepResults.verdict} = 'personal_email')`,
+			droppedDomainMismatch: sql<number>`count(*) filter (where ${leadStepResults.stepKey} = 'post_fit_check' and ${leadStepResults.status} = 'dropped' and ${leadStepResults.verdict} = 'domain_mismatch')`,
+		})
+		.from(leadStepResults)
+		.where(
+			and(
+				eq(leadStepResults.campaignId, campaignId),
+				inArray(leadStepResults.stepKey, ["preprocessing", "post_fit_check"]),
+			),
+		);
+
+	return {
+		totalImported: importStep?.total ?? 0,
+		importedPassed: importStep?.passed ?? 0,
+		droppedBlankEmails:
+			importStep?.metadata?.droppedReasons?.missing_email ?? 0,
+		droppedMalformedEmails: Number(resultRow?.droppedMalformed ?? 0),
+		droppedDuplicates: Number(resultRow?.droppedDuplicate ?? 0),
+		afterCleaning: preprocessingStep?.passed ?? 0,
+		companyFitted: Number(leadRow?.companyFitTrue ?? 0),
+		titleFitted: Number(leadRow?.titleFitTrue ?? 0),
+		droppedPersonalEmail: Number(resultRow?.droppedPersonalEmail ?? 0),
+		droppedDomainMismatch: Number(resultRow?.droppedDomainMismatch ?? 0),
+		finalQualifiedLeads: Number(leadRow?.bothFitTrue ?? 0),
 	};
 }
 

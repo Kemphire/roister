@@ -18,6 +18,7 @@ import {
 	getCampaignById as getCampaignByIdRepo,
 	getCampaignSteps as getCampaignStepsRepo,
 	getCampaigns as getCampaignsRepo,
+	getOverviewCounts as getOverviewCountsRepo,
 	insertCampaign,
 	updateCampaign,
 } from "./repo";
@@ -77,6 +78,33 @@ export async function getCampaignDetail(userId: string, id: string) {
 				titleFitTrue: fitCounts.titleFitTrue,
 			},
 			progress: computeProgress(sortedSteps),
+		};
+	});
+}
+
+/**
+ * Funnel overview for a finished campaign. Read-only funnel counters; any
+ * non-completed campaign is rejected since the numbers are only meaningful
+ * once every step has settled.
+ */
+export async function getCampaignOverview(userId: string, id: string) {
+	return await db.transaction(async (tx) => {
+		const campaign = await getCampaignByIdRepo(tx, userId, id);
+		if (campaign.status !== "completed") {
+			throw new ConflictError(
+				`campaign is ${campaign.status}; overview is only available for completed campaigns`,
+			);
+		}
+
+		const overview = await getOverviewCountsRepo(tx, campaign.id);
+
+		return {
+			campaign: {
+				id: campaign.id,
+				name: campaign.name,
+				status: campaign.status,
+			},
+			overview,
 		};
 	});
 }
