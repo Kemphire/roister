@@ -1,0 +1,39 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "7a46dc03-0990-4a81-ab26-d653a8bbe460",
+  "prevIds": [
+    "8867c39d-72cc-4689-b10a-78c31568fc37"
+  ],
+  "footprints": [
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "campaign_steps",
+        "config"
+      ],
+      "writes": [
+        "s|col|public.campaign_steps.config",
+        "n|col|public.campaign_steps.config",
+        "s|col|public.campaign_steps.metadata",
+        "n|col|public.campaign_steps.metadata"
+      ],
+      "reads": [
+        "n|tbl|public.campaign_steps",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"campaign_steps\",\"config\"]",
+      "set": {
+        "name": "metadata"
+      }
+    }
+  ]
+}

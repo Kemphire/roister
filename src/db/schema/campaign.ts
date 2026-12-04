@@ -20,6 +20,18 @@ export const statusEnum = pgEnum("status", [
 	"failed",
 ]);
 
+// Step metadata. prompt_gen records the LLM model and token/cost usage here.
+export type CampaignStepMetadata = {
+	model?: string;
+	usage?: {
+		inputTokens: number;
+		outputTokens: number;
+		totalTokens: number;
+	};
+	costUsd?: number;
+	durationMs?: number;
+};
+
 export const campaignsTable = pgTable("campaigns", {
 	id: uuid().primaryKey().defaultRandom(),
 	userId: uuid()
@@ -39,12 +51,12 @@ export const campaignsTable = pgTable("campaigns", {
 // "title_fit" after "company_fit", only on leads who passes company_fit
 // "post_fit_check" at end
 //
-//                  ┌──────────────────┐
-//            ┌────▶│ import (csv)     │────▶ preprocessing ──┐
-//  ┌────────┐│     └──────────────────┘                      ├──▶ company_fit ──▶ title_fit ──▶ post_fit_check
-//  │campaign│┤     ┌──────────────────┐                      │
+//                   ┌──────────────────┐
+//            ┌────▶│ import (csv)     │────▶ preprocessing  ──┐
+//  ┌────────┐│      └──────────────────┘                        ├──▶ company_fit ──▶ title_fit ──▶ post_fit_check
+//  │campaign│┤      ┌──────────────────┐                        │
 //  └────────┘└────▶│ icp_parse (pdf)  │────▶ prompt_gen ──────┘
-//                  └──────────────────┘
+//                   └──────────────────┘
 export const campaignStepsEnum = pgEnum("campaign_steps_enum", [
 	"import",
 	"icp_parse",
@@ -73,7 +85,7 @@ export const campaignSteps = pgTable(
 		startedAt: timestamp(),
 		completedAt: timestamp(),
 		lastError: text(),
-		config: jsonb().default({}),
+		metadata: jsonb().$type<CampaignStepMetadata>().default({}),
 		createdAt: timestamp().notNull().defaultNow(),
 		updatedAt: timestamp("updated_at").notNull().defaultNow(),
 		deletedAt: timestamp("deleted_at"),

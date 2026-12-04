@@ -10,7 +10,12 @@ import {
 import { logger } from "./logger";
 import { getIcpDoc } from "./repo/docs";
 
-export async function handleIcpDoc(job: IcpDocJob): Promise<void> {
+export type IcpDocOutcome = {
+	campaignId: string;
+	icpDocId: string;
+};
+
+export async function handleIcpDoc(job: IcpDocJob): Promise<IcpDocOutcome> {
 	const doc = await getIcpDoc(job.icpDocId);
 	if (!doc) throw new Error(`icp doc not found: ${job.icpDocId}`);
 
@@ -23,7 +28,7 @@ export async function handleIcpDoc(job: IcpDocJob): Promise<void> {
 		await ensureIcpParseStep(campaignId);
 		await completeIcpParseStep(campaignId, pageCount);
 		logger.info({ icpDocId: doc.id }, "icp doc already parsed");
-		return;
+		return { campaignId, icpDocId: doc.id };
 	}
 
 	const pdfUrl = job.pdfUrl;
@@ -62,6 +67,8 @@ export async function handleIcpDoc(job: IcpDocJob): Promise<void> {
 			},
 			"icp doc parsed",
 		);
+
+		return { campaignId, icpDocId: doc.id };
 	} catch (error) {
 		await recordIcpDocFailure({
 			icpDocId: doc.id,

@@ -12,6 +12,13 @@ export type LeadsCsvJob = {
 	fileUrl: string;
 };
 
+export type PromptGenJob = {
+	campaignId: string;
+	icpDocId: string;
+};
+
 export const ICP_DOC_TOPIC = "icp-doc-process";
 
 export const LEADS_CSV_TOPIC = "leads-csv-process";
+
+export const PROMPT_GEN_TOPIC = "prompt-gen-process";

@@ -14,6 +14,13 @@
       ],
       "maxDuration": 300,
       "memory": 1024
+    },
+    "app/api/queue/prompt-gen/route.ts": {
+      "experimentalTriggers": [
+        { "type": "queue/v2beta", "topic": "prompt-gen-process" }
+      ],
+      "maxDuration": 300,
+      "memory": 1024
     }
   }
 }

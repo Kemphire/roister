@@ -1,3 +1,4 @@
+import { publishPromptGen } from "@server/lib/queue/index";
 import type { IcpDocJob } from "@server/lib/queue/types";
 import { handleCallback } from "@vercel/queue";
 import { NoExtractableTextError } from "@worker/icp/convert";
@@ -8,7 +9,12 @@ export const runtime = "nodejs";
 export const maxDuration = 300;
 
 export const POST = handleCallback<IcpDocJob>(
-	(message) => handleIcpDoc(message),
+	async (message) => {
+		const { campaignId, icpDocId } = await handleIcpDoc(message);
+
+		// icp_parse done → generate company-fit and title-fit prompts.
+		await publishPromptGen({ campaignId, icpDocId });
+	},
 	{
 		visibilityTimeoutSeconds: 600,
 		retry: (error, metadata) => {

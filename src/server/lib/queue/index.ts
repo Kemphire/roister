@@ -5,6 +5,8 @@ import {
 	type IcpDocJob,
 	LEADS_CSV_TOPIC,
 	type LeadsCsvJob,
+	PROMPT_GEN_TOPIC,
+	type PromptGenJob,
 } from "./types";
 
 export const queue = new QueueClient({
@@ -27,6 +29,17 @@ export async function publishLeadsCsvProcessing(job: LeadsCsvJob) {
 	logger.info(
 		{ messageId, leadDocId: job.leadDocId },
 		"published leads csv job",
+	);
+	return messageId;
+}
+
+export async function publishPromptGen(job: PromptGenJob) {
+	const { messageId } = await queue.send(PROMPT_GEN_TOPIC, job, {
+		idempotencyKey: `prompt-gen:${job.campaignId}`,
+	});
+	logger.info(
+		{ messageId, campaignId: job.campaignId },
+		"published prompt gen job",
 	);
 	return messageId;
 }

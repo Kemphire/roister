@@ -1,0 +1,1 @@
+ALTER TABLE "campaign_steps" RENAME COLUMN "config" TO "metadata";

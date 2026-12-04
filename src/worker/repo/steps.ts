@@ -2,10 +2,11 @@ import { db } from "@db";
 import {
 	type CampaignStepInput,
 	type CampaignStepKey,
+	type CampaignStepMetadata,
 	campaignSteps,
 	campaignStepsEnum,
 } from "@db/schema/campaign";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, type SQL, sql } from "drizzle-orm";
 
 export const validStepKeys: readonly CampaignStepKey[] =
 	campaignStepsEnum.enumValues;
@@ -53,8 +54,11 @@ export async function markStepCompleted(
 	campaignId: string,
 	stepKey: CampaignStepKey,
 	counts: StepCounts = {},
+	metadata?: Partial<CampaignStepMetadata>,
 ): Promise<void> {
-	const patch: Partial<CampaignStepInput> = {
+	const patch: Partial<CampaignStepInput> & {
+		metadata?: CampaignStepMetadata | SQL;
+	} = {
 		status: "completed",
 		completedAt: new Date(),
 		lastError: null,
@@ -64,6 +68,11 @@ export async function markStepCompleted(
 	for (const key of ["total", "processed", "passed", "dropped"] as const) {
 		const value = counts[key];
 		if (value !== undefined) patch[key] = value;
+	}
+
+	if (metadata && Object.keys(metadata).length > 0) {
+		// Merge into the existing metadata so concurrent/other steps don't clobber it.
+		patch.metadata = sql`coalesce(${campaignSteps.metadata}, '{}'::jsonb) || ${JSON.stringify(metadata)}::jsonb`;
 	}
 
 	await db
