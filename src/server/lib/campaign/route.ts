@@ -15,6 +15,7 @@ import {
 	createCampaign,
 	deleteCampaign,
 	getCampaignDetail,
+	getCampaignFiles,
 	getCampaignLeads,
 	getCampaignOverview,
 	getCampaignPrompts,
@@ -38,6 +39,14 @@ const app = new Hono()
 		const id = c.req.param("id");
 
 		const response = await getCampaignPrompts(user.id, id);
+		return c.json(response, 200);
+	})
+
+	.get("/:id/files", async (c) => {
+		const user = c.get("user");
+		const id = c.req.param("id");
+
+		const response = await getCampaignFiles(user.id, id);
 		return c.json(response, 200);
 	})
 

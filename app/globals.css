@@ -5,6 +5,15 @@
 	--color-primary-hover: #1244c4;
 	--color-primary-foreground: #ffffff;
 
+	/* Semantic tokens used by the shadcn ui components, mapped to the
+	   neutral palette so they blend with the hand-rolled components. */
+	--color-foreground: #171717; /* neutral-900 */
+	--color-border: #e5e5e5; /* neutral-200 */
+	--color-ring: #d4d4d4; /* neutral-300 */
+	--color-muted: #f5f5f5; /* neutral-100 */
+	--color-muted-foreground: #737373; /* neutral-500 */
+	--color-accent: #fafafa; /* neutral-50 */
+
 	--font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 	--font-mono:
 		"JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;

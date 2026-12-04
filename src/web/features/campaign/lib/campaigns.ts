@@ -55,6 +55,12 @@ export type CampaignPrompts = {
 	titleFitPrompt: string | null;
 };
 
+export type CampaignFile = {
+	kind: "icp" | "leads";
+	fileName: string;
+	fileUrl: string;
+};
+
 export type LeadFitFilter = "all" | "fit" | "no_fit" | "unevaluated";
 export type LeadStatusFilter = "all" | "pending" | "pruned";
 
@@ -158,6 +164,16 @@ export async function getCampaignOverview(
 	// Dates serialize to strings over JSON; the UI never treats them as Date.
 	// throwIfNotOk guarantees the success variant of the union.
 	return (await res.json()) as unknown as CampaignOverview;
+}
+
+export async function getCampaignFiles(
+	id: string,
+): Promise<{ files: CampaignFile[] }> {
+	const res = await api.campaigns[":id"].files.$get({ param: { id } });
+	await throwIfNotOk(res, "Load files failed");
+	// Dates serialize to strings over JSON; the UI never treats them as Date.
+	// throwIfNotOk guarantees the success variant of the union.
+	return (await res.json()) as unknown as { files: CampaignFile[] };
 }
 
 export async function pauseCampaign(id: string): Promise<Campaign> {

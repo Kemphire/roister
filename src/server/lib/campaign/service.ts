@@ -20,6 +20,8 @@ import {
 	getCampaignById as getCampaignByIdRepo,
 	getCampaignSteps as getCampaignStepsRepo,
 	getCampaigns as getCampaignsRepo,
+	getLatestIcpDoc as getLatestIcpDocRepo,
+	getLatestLeadDoc as getLatestLeadDocRepo,
 	getOverviewCounts as getOverviewCountsRepo,
 	insertCampaign,
 	listCampaignLeads as listCampaignLeadsRepo,
@@ -102,6 +104,42 @@ export async function getCampaignPrompts(userId: string, id: string) {
 			titleFitPrompt:
 				prompts.find((prompt) => prompt.kind === "title_fit")?.content ?? null,
 		};
+	});
+}
+
+/**
+ * The campaign's uploaded files (latest of each kind) with their blob URLs.
+ * Docs without a URL are skipped so the UI can fall back to an empty state.
+ */
+export async function getCampaignFiles(userId: string, id: string) {
+	return await db.transaction(async (tx) => {
+		const campaign = await getCampaignByIdRepo(tx, userId, id);
+		const [icpDoc, leadDoc] = await Promise.all([
+			getLatestIcpDocRepo(tx, campaign.id),
+			getLatestLeadDocRepo(tx, campaign.id),
+		]);
+
+		const files: {
+			kind: "icp" | "leads";
+			fileName: string;
+			fileUrl: string;
+		}[] = [];
+		if (icpDoc?.metadata?.pdfUrl) {
+			files.push({
+				kind: "icp" as const,
+				fileName: icpDoc.fileName,
+				fileUrl: icpDoc.metadata.pdfUrl,
+			});
+		}
+		if (leadDoc?.metadata?.fileUrl) {
+			files.push({
+				kind: "leads" as const,
+				fileName: leadDoc.fileName,
+				fileUrl: leadDoc.metadata.fileUrl,
+			});
+		}
+
+		return { files };
 	});
 }
 

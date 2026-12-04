@@ -8,13 +8,25 @@ import {
 	campaignsTable,
 } from "@db/schema/campaign";
 import {
+	type IcpDoc,
 	type IcpDocInput,
 	icpDocsTable,
+	type LeadDoc,
 	type LeadDocInput,
 	leadsDocs,
 } from "@db/schema/docs";
 import { leadStepResults, leadsTable } from "@db/schema/leads";
-import { and, asc, eq, inArray, isNull, ne, type SQL, sql } from "drizzle-orm";
+import {
+	and,
+	asc,
+	desc,
+	eq,
+	inArray,
+	isNull,
+	ne,
+	type SQL,
+	sql,
+} from "drizzle-orm";
 import { NotFoundError } from "../../error";
 
 export async function getCampaigns(
@@ -284,6 +296,43 @@ export async function getActivePrompts(
 				eq(campaignPrompts.isActive, true),
 			),
 		);
+}
+
+/** Latest uploaded ICP doc row for a campaign, if any. */
+export async function getLatestIcpDoc(
+	ex: DBExecutor,
+	campaignId: string,
+): Promise<IcpDoc | undefined> {
+	const [doc] = await ex
+		.select()
+		.from(icpDocsTable)
+		.where(
+			and(
+				eq(icpDocsTable.campaignId, campaignId),
+				isNull(icpDocsTable.deletedAt),
+			),
+		)
+		.orderBy(desc(icpDocsTable.createdAt))
+		.limit(1);
+
+	return doc;
+}
+
+/** Latest uploaded leads CSV doc row for a campaign, if any. */
+export async function getLatestLeadDoc(
+	ex: DBExecutor,
+	campaignId: string,
+): Promise<LeadDoc | undefined> {
+	const [doc] = await ex
+		.select()
+		.from(leadsDocs)
+		.where(
+			and(eq(leadsDocs.campaignId, campaignId), isNull(leadsDocs.deletedAt)),
+		)
+		.orderBy(desc(leadsDocs.createdAt))
+		.limit(1);
+
+	return doc;
 }
 
 export async function insertCampaign(ex: DBExecutor, input: CampaignInput) {
