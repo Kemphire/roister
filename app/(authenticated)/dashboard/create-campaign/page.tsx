@@ -130,7 +130,13 @@ export default function CreateCampaignPage() {
 				className="space-y-6"
 				noValidate
 			>
-				<form.Field name="name" validators={{ onBlur: campaignNameSchema }}>
+				<form.Field
+					name="name"
+					validators={{
+						onChangeAsync: campaignNameSchema,
+						onChangeAsyncDebounceMs: 500,
+					}}
+				>
 					{(field) => {
 						const error = getErrorMessage(field.state.meta.errors);
 						return (
@@ -156,7 +162,7 @@ export default function CreateCampaignPage() {
 				<form.Field
 					name="leadsFile"
 					validators={{
-						onBlur: ({ value }: { value: File | null }) =>
+						onChange: ({ value }: { value: File | null }) =>
 							!value
 								? "Leads CSV is required"
 								: value.type !== "text/csv"
@@ -182,7 +188,7 @@ export default function CreateCampaignPage() {
 				<form.Field
 					name="icpFile"
 					validators={{
-						onBlur: ({ value }: { value: File | null }) =>
+						onChange: ({ value }: { value: File | null }) =>
 							!value
 								? "ICP PDF is required"
 								: value.type !== "application/pdf"

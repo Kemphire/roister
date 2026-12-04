@@ -30,7 +30,13 @@ export function SignupForm() {
 			className="space-y-4"
 			noValidate
 		>
-			<form.Field name="name" validators={{ onBlur: nameSchema }}>
+			<form.Field
+				name="name"
+				validators={{
+					onChangeAsync: nameSchema,
+					onChangeAsyncDebounceMs: 500,
+				}}
+			>
 				{(field) => (
 					<AuthField
 						field={field}
@@ -41,7 +47,13 @@ export function SignupForm() {
 					/>
 				)}
 			</form.Field>
-			<form.Field name="email" validators={{ onBlur: emailSchema }}>
+			<form.Field
+				name="email"
+				validators={{
+					onChangeAsync: emailSchema,
+					onChangeAsyncDebounceMs: 500,
+				}}
+			>
 				{(field) => (
 					<AuthField
 						field={field}
@@ -52,7 +64,13 @@ export function SignupForm() {
 					/>
 				)}
 			</form.Field>
-			<form.Field name="password" validators={{ onBlur: passwordSchema }}>
+			<form.Field
+				name="password"
+				validators={{
+					onChangeAsync: passwordSchema,
+					onChangeAsyncDebounceMs: 500,
+				}}
+			>
 				{(field) => (
 					<AuthField
 						field={field}
