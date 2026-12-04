@@ -8,6 +8,11 @@ import { recordLeadCsvFailure } from "./leads/failure";
 import { inspectLeadCsvHeader } from "./leads/inspect";
 import { promoteLeadCsv } from "./leads/promote";
 import {
+	getExistingImportCounts,
+	importLeadRows,
+	type RowCounts,
+} from "./leads/rows";
+import {
 	completeImportStep,
 	ensureImportStep,
 	failImportStep,
@@ -25,7 +30,18 @@ export async function handleLeadsCsv(job: LeadsCsvJob): Promise<void> {
 
 	if (doc.status === "parsed") {
 		await ensureImportStep(campaignId);
-		await completeImportStep(campaignId);
+		const rowCounts =
+			doc.metadata?.rowCounts ?? (await getExistingImportCounts(campaignId));
+		if (rowCounts) {
+			await completeImportStep(campaignId, {
+				total: rowCounts.total,
+				processed: rowCounts.total,
+				passed: rowCounts.passed,
+				dropped: rowCounts.dropped,
+			});
+		} else {
+			await completeImportStep(campaignId);
+		}
 		logger.info({ leadDocId: doc.id }, "lead doc already parsed");
 		return;
 	}
@@ -66,6 +82,26 @@ export async function handleLeadsCsv(job: LeadsCsvJob): Promise<void> {
 			return;
 		}
 
+		// Crash-recovery guard: a previous attempt may have committed the import
+		// transaction but crashed before marking the doc/step complete. In that
+		// case skip re-importing and reuse the counts derived from the DB.
+		const existingCounts = await getExistingImportCounts(campaignId);
+
+		let counts: RowCounts;
+		let droppedReasons: Record<string, number> | undefined;
+
+		if (existingCounts) {
+			counts = existingCounts;
+			logger.info(
+				{ leadDocId: doc.id, campaignId },
+				"leads already imported, skipping re-import",
+			);
+		} else {
+			const imported = await importLeadRows({ campaignId, fileUrl });
+			counts = imported.counts;
+			droppedReasons = imported.droppedReasons;
+		}
+
 		const source = job.fileKey || doc.fileKey;
 		if (!source) {
 			throw new Error(`lead doc ${doc.id} has no file key to promote`);
@@ -83,15 +119,26 @@ export async function handleLeadsCsv(job: LeadsCsvJob): Promise<void> {
 			fileKey: final.pathname,
 			fileUrl: final.url,
 			detected: result.detected,
+			rowCounts: counts,
 		});
 
-		await completeImportStep(campaignId);
+		await completeImportStep(
+			campaignId,
+			{
+				total: counts.total,
+				processed: counts.total,
+				passed: counts.passed,
+				dropped: counts.dropped,
+			},
+			droppedReasons,
+		);
 
 		logger.info(
 			{
 				leadDocId: doc.id,
 				campaignId,
 				fileKey: final.pathname,
+				counts,
 			},
 			"lead csv parsed",
 		);

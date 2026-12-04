@@ -11,7 +11,7 @@
     "check": "biome check",
     "format": "biome format",
     "lint": "biome lint",
-    "test": "tsx --test src/worker/leads/header.test.ts",
+    "test": "tsx --test src/worker/leads/header.test.ts src/worker/leads/rows.test.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate"
   },

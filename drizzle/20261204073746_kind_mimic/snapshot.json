@@ -1,0 +1,41 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "90add908-24d7-4acb-b0eb-4a8c60933391",
+  "prevIds": [
+    "7a46dc03-0990-4a81-ab26-d653a8bbe460"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "leads"
+      ],
+      "writes": [
+        "s|uq|public.leads.leads_campaign_id_email_unique",
+        "n|uq|public.leads.leads_campaign_id_email_unique",
+        "e|uq|public.leads.leads_campaign_id_email_unique",
+        "n|con|public.leads.leads_campaign_id_email_unique",
+        "n|rel|public.leads_campaign_id_email_unique"
+      ],
+      "reads": [
+        "n|tbl|public.leads",
+        "n|sch|public",
+        "e|col|public.leads.campaignId",
+        "e|col|public.leads.email"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.leads.campaignId.email"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "uniques\u0000[\"public\",\"leads\",\"leads_campaign_id_email_unique\"]"
+    }
+  ]
+}

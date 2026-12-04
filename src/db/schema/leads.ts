@@ -12,7 +12,11 @@ import {
 } from "drizzle-orm/pg-core";
 import { campaignPrompts, campaignStepsEnum, campaignsTable } from "./campaign";
 
-export type Status = "fit" | "not_fit" | "pruned" | "invalid";
+export type Status = "pending" | "fit" | "not_fit" | "pruned" | "invalid";
+
+export type LeadMetadata = {
+	extra?: Record<string, string>;
+};
 
 export const leadsTable = pgTable(
 	"leads",
@@ -31,16 +35,22 @@ export const leadsTable = pgTable(
 		organization: varchar({ length: 255 }),
 		email: varchar({ length: 1024 }).notNull(),
 		status: varchar({ length: 255 }).$type<Status>().notNull(),
-		metadata: jsonb().default({}),
+		metadata: jsonb().$type<LeadMetadata>().default({}),
 		createdAt: timestamp().notNull().defaultNow(),
 		updatedAt: timestamp("updated_at").notNull().defaultNow(),
 		deletedAt: timestamp("deleted_at"),
 	},
 	(t) => [
-		unique("leads_campaign_id_email_unique").on(t.campaignId, t.email),
 		unique("leads_campaign_id_row_num_unique").on(t.campaignId, t.rowNum),
 	],
 );
+
+export type LeadStepResultDetails = {
+	csvRow?: number;
+	missing?: string[];
+	tooLong?: string[];
+	[key: string]: unknown;
+};
 
 export const leadStepStatusEnum = pgEnum("lead_step_status", [
 	"pending",
@@ -75,7 +85,7 @@ export const leadStepResults = pgTable(
 		reason: text(),
 		promptId: uuid().references(() => campaignPrompts.id),
 		attempt: integer().notNull().default(0),
-		details: jsonb().default({}),
+		details: jsonb().$type<LeadStepResultDetails>().default({}),
 		processedAt: timestamp(),
 		createdAt: timestamp().notNull().defaultNow(),
 		updatedAt: timestamp("updated_at").notNull().defaultNow(),

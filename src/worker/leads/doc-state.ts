@@ -1,6 +1,7 @@
 import type { LeadDocMetadata } from "@db/schema/docs";
 import { updateLeadDoc } from "../repo/docs";
 import type { RequiredColumn } from "./header";
+import type { RowCounts } from "./rows";
 
 export async function markLeadDocProcessing(id: string): Promise<void> {
 	await updateLeadDoc(id, { status: "processing" });
@@ -33,8 +34,9 @@ export async function markLeadDocParsed(input: {
 	fileKey: string;
 	fileUrl: string;
 	detected: Record<string, string>;
+	rowCounts?: RowCounts;
 }): Promise<void> {
-	const { id, metadata, fileKey, fileUrl, detected } = input;
+	const { id, metadata, fileKey, fileUrl, detected, rowCounts } = input;
 	const { error: _previousError, ...cleanMetadata } = metadata;
 
 	await updateLeadDoc(id, {
@@ -45,6 +47,7 @@ export async function markLeadDocParsed(input: {
 			fileUrl,
 			detectedColumns: detected,
 			validatedAt: new Date().toISOString(),
+			...(rowCounts ? { rowCounts } : {}),
 		},
 		updatedAt: new Date(),
 	});

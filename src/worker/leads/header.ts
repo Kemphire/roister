@@ -6,6 +6,7 @@ export const REQUIRED_COLUMNS = [
 	"firstname",
 	"lastname",
 	"title",
+	"organization",
 ] as const;
 
 export type RequiredColumn = (typeof REQUIRED_COLUMNS)[number];
@@ -16,6 +17,7 @@ const COLUMN_ALIASES: Record<RequiredColumn, readonly string[]> = {
 	firstname: ["firstname", "givenname"],
 	lastname: ["lastname", "surname", "familyname"],
 	title: ["title", "jobtitle", "position"],
+	organization: ["organization", "organisation", "company", "companyname"],
 };
 
 export function normalizeHeader(value: string): string {

@@ -32,6 +32,7 @@ export type LeadDocMetadata = {
 	missingColumns?: string[];
 	validatedAt?: string;
 	error?: string;
+	rowCounts?: { total: number; dropped: number; passed: number };
 };
 
 export const icpDocsTable = pgTable("icp_docs", {

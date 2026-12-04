@@ -30,6 +30,8 @@ export type CampaignStepMetadata = {
 	};
 	costUsd?: number;
 	durationMs?: number;
+	/** import step: tally of dropped CSV rows by reason (e.g. "missing_email") */
+	droppedReasons?: Record<string, number>;
 };
 
 export const campaignsTable = pgTable("campaigns", {
