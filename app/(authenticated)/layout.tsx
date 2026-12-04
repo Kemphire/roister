@@ -43,7 +43,11 @@ export default function AuthenticatedLayout({
 
 function AuthPending() {
 	return (
-		<div className="flex min-h-screen items-center justify-center bg-neutral-50">
+		<div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-neutral-50">
+			<div
+				aria-hidden="true"
+				className="size-6 rounded-full border-2 border-primary/20 border-t-primary motion-safe:animate-spin"
+			/>
 			<p className="text-sm text-neutral-500">Loading…</p>
 		</div>
 	);

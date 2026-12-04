@@ -8,9 +8,11 @@ export function Input({
 	return (
 		<input
 			className={cn(
-				"flex h-9 w-full rounded-md border border-neutral-300 bg-white px-3 text-sm",
-				"placeholder:text-neutral-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400",
-				"disabled:cursor-not-allowed disabled:opacity-50",
+				"flex h-10 w-full rounded-lg border border-neutral-300 bg-white px-3 text-sm text-neutral-900 shadow-sm",
+				"transition-[border-color,box-shadow] placeholder:text-neutral-400",
+				"hover:border-neutral-400",
+				"focus-visible:border-primary/50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/10",
+				"disabled:cursor-not-allowed disabled:bg-neutral-50 disabled:opacity-60",
 				className,
 			)}
 			{...props}

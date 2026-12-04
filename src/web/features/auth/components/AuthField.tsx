@@ -43,9 +43,15 @@ export function AuthField({
 				value={(field.state.value as string) ?? ""}
 				onChange={(e) => field.handleChange(e.target.value)}
 				onBlur={field.handleBlur}
+				aria-invalid={error ? true : undefined}
+				aria-describedby={error ? `${inputId}-error` : undefined}
 			/>
 			{error ? (
-				<p role="alert" className="mt-1 text-xs text-red-600">
+				<p
+					id={`${inputId}-error`}
+					role="alert"
+					className="mt-1.5 text-xs text-red-600"
+				>
 					{error}
 				</p>
 			) : null}

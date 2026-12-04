@@ -4,10 +4,18 @@
 	--color-primary: #1651e8;
 	--color-primary-hover: #1244c4;
 	--color-primary-foreground: #ffffff;
+
+	--font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+	--font-mono:
+		"JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 * {
 	box-sizing: border-box;
+}
+
+html {
+	scroll-behavior: smooth;
 }
 
 html,
@@ -18,4 +26,37 @@ body,
 
 body {
 	margin: 0;
+	font-family: var(--font-sans);
+	font-feature-settings: "cv02", "cv03", "cv04";
+	font-optical-sizing: auto;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	color: var(--color-neutral-900);
+}
+
+::selection {
+	background-color: color-mix(in oklab, var(--color-primary) 16%, transparent);
+	color: var(--color-neutral-900);
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.02em;
+}
+
+table {
+	font-variant-numeric: tabular-nums;
+}
+
+@layer utilities {
+	.tabular-nums {
+		font-variant-numeric: tabular-nums;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
 }
