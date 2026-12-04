@@ -1,1 +1,6 @@
 **/dist/
+drizzle/
+.vscode/
+.agents/
+.agent/
+.omp/

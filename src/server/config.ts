@@ -1,4 +1,7 @@
+import { config } from "dotenv";
 import * as v from "valibot";
+
+config({ path: ".env.local" });
 
 const envConfig = v.object({
 	dbUrl: v.pipe(v.string(), v.nonEmpty()),
