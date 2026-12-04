@@ -13,7 +13,7 @@ import {
 import {
 	createCampaign,
 	deleteCampaign,
-	getCampaignById,
+	getCampaignDetail,
 	getCampaigns,
 	patchCampaign,
 	uploadCampaignFiles,
@@ -33,8 +33,8 @@ const app = new Hono()
 		const user = c.get("user");
 		const id = c.req.param("id");
 
-		const campaign = await getCampaignById(user.id, id);
-		return c.json(campaign, 200);
+		const response = await getCampaignDetail(user.id, id);
+		return c.json(response, 200);
 	})
 
 	.patch("/:id", sValidator("json", campaignUpdateSchema), async (c) => {

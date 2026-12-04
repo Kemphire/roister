@@ -2,6 +2,8 @@ import type { DBExecutor } from "@db";
 import {
 	type Campaign,
 	type CampaignInput,
+	type CampaignStep,
+	campaignSteps,
 	campaignsTable,
 } from "@db/schema/campaign";
 import {
@@ -10,7 +12,8 @@ import {
 	type LeadDocInput,
 	leadsDocs,
 } from "@db/schema/docs";
-import { and, eq, isNull } from "drizzle-orm";
+import { leadsTable } from "@db/schema/leads";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { NotFoundError } from "../../error";
 
 export async function getCampaigns(
@@ -49,6 +52,37 @@ export async function getCampaignById(
 		);
 	if (!campaign) throw new NotFoundError("campaign not found");
 	return campaign;
+}
+
+export async function getCampaignSteps(
+	ex: DBExecutor,
+	campaignId: string,
+): Promise<CampaignStep[]> {
+	return await ex
+		.select()
+		.from(campaignSteps)
+		.where(eq(campaignSteps.campaignId, campaignId));
+}
+
+/** Live fit-verdict counts from the lead rows (booleans, not step counters). */
+export async function countLeadFit(
+	ex: DBExecutor,
+	campaignId: string,
+): Promise<{ companyFitTrue: number; titleFitTrue: number }> {
+	const [row] = await ex
+		.select({
+			companyFitTrue: sql<number>`count(*) filter (where ${leadsTable.companyFit} is true)`,
+			titleFitTrue: sql<number>`count(*) filter (where ${leadsTable.titleFit} is true)`,
+		})
+		.from(leadsTable)
+		.where(
+			and(eq(leadsTable.campaignId, campaignId), isNull(leadsTable.deletedAt)),
+		);
+
+	return {
+		companyFitTrue: Number(row?.companyFitTrue ?? 0),
+		titleFitTrue: Number(row?.titleFitTrue ?? 0),
+	};
 }
 
 export async function insertCampaign(ex: DBExecutor, input: CampaignInput) {

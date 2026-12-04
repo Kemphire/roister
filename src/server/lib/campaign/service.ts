@@ -8,10 +8,12 @@ import {
 import type { IcpDoc, LeadDoc } from "@db/schema/docs";
 import { put } from "@vercel/blob";
 import {
+	countLeadFit as countLeadFitRepo,
 	createIcpFile as createIcpFileRepo,
 	createLeadCsvFile as createLeadCsvFileRepo,
 	deleteCampaign as deleteCampaignRepo,
 	getCampaignById as getCampaignByIdRepo,
+	getCampaignSteps as getCampaignStepsRepo,
 	getCampaigns as getCampaignsRepo,
 	insertCampaign,
 	updateCampaign,
@@ -35,6 +37,44 @@ export async function getCampaignById(userId: string, id: string) {
 	});
 
 	return campaign;
+}
+
+export async function getCampaignDetail(userId: string, id: string) {
+	return await db.transaction(async (tx) => {
+		const campaign = await getCampaignByIdRepo(tx, userId, id);
+		const [steps, fitCounts] = await Promise.all([
+			getCampaignStepsRepo(tx, campaign.id),
+			countLeadFitRepo(tx, campaign.id),
+		]);
+
+		// Return steps in pipeline order; the table has no ordinal column.
+		const stepOrder = new Map(
+			campaignStepsEnum.enumValues.map((stepKey, index) => [stepKey, index]),
+		);
+		const sortedSteps = steps.sort(
+			(a, b) =>
+				(stepOrder.get(a.stepKey) ?? 0) - (stepOrder.get(b.stepKey) ?? 0),
+		);
+
+		const importStep = sortedSteps.find((step) => step.stepKey === "import");
+		const preprocessingStep = sortedSteps.find(
+			(step) => step.stepKey === "preprocessing",
+		);
+
+		return {
+			campaign,
+			steps: sortedSteps,
+			stats: {
+				// Import step counters: total CSV rows processed and rows inserted as leads.
+				totalLeadsProcessed: importStep?.total ?? 0,
+				totalImported: importStep?.passed ?? 0,
+				// Leads accepted by preprocessing (after the clean/prune).
+				leftAfterPruning: preprocessingStep?.passed ?? 0,
+				companyFitTrue: fitCounts.companyFitTrue,
+				titleFitTrue: fitCounts.titleFitTrue,
+			},
+		};
+	});
 }
 
 type CampaignCreateInput = {
