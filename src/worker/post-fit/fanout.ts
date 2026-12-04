@@ -5,7 +5,7 @@ import { publishPostFitCheck } from "@server/lib/queue";
 import { and, eq, inArray, isNull, max } from "drizzle-orm";
 import { env } from "../config";
 import { logger } from "../logger";
-import { ensureStep, markStepCompleted } from "../repo/steps";
+import { ensureStep, markStepCompleted, setStepTotal } from "../repo/steps";
 import { countPostFitEligibleLeads } from "./repo";
 
 /**
@@ -52,6 +52,10 @@ export async function triggerPostFitCheck(campaignId: string): Promise<void> {
 		logger.info({ campaignId, total }, "no eligible leads for post fit check");
 		return;
 	}
+
+	// Stable denominator for live progress before the first batch reports.
+	// Taken here (pre-prune) so pruning during the step never shrinks it.
+	await setStepTotal(campaignId, "post_fit_check", total);
 
 	// Chunk the row range covered by eligible leads; the handler filters
 	// eligible leads per range.

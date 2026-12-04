@@ -27,6 +27,7 @@ import {
 	markStepCompleted,
 	markStepFailed,
 	markStepProcessing,
+	syncStepCounters,
 } from "../repo/steps";
 
 export type FitStepConfig = {
@@ -242,6 +243,11 @@ export async function handleFitBatch(
 		});
 
 		await markBatchCompleted(batch.id);
+
+		// Live progress: reflect this batch's evaluated leads on the step row
+		// immediately; markStepCompleted writes the final values below. For
+		// title_fit this also resyncs the total (see syncStepCounters).
+		await syncStepCounters(campaignId, stepKey);
 
 		logger.info(
 			{

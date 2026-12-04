@@ -7,7 +7,7 @@ import { env } from "../config";
 import { logger } from "../logger";
 import { triggerPostFitCheck } from "../post-fit/fanout";
 import { countFitEligibleLeads } from "../repo/fit";
-import { ensureStep, markStepCompleted } from "../repo/steps";
+import { ensureStep, markStepCompleted, setStepTotal } from "../repo/steps";
 
 /**
  * Runs company_fit once both of its dependencies are done. Called at the end
@@ -70,6 +70,9 @@ export async function triggerCompanyFit(campaignId: string): Promise<void> {
 		await triggerPostFitCheck(campaignId);
 		return;
 	}
+
+	// Stable denominator for live progress before the first batch reports.
+	await setStepTotal(campaignId, "company_fit", total);
 
 	// Chunk the full rowNum range so every pruned lead's row is covered too;
 	// the handler filters eligible leads per range.

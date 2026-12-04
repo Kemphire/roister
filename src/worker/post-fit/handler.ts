@@ -13,6 +13,7 @@ import {
 	markBatchFailed,
 	markBatchProcessing,
 } from "../repo/batches";
+import { syncStepCounters } from "../repo/steps";
 import { evaluatePostFitLead, type PostFitEvaluation } from "./evaluate";
 import { triggerPostFitCheck } from "./fanout";
 import { aggregatePostFitResults } from "./repo";
@@ -157,6 +158,10 @@ export async function handlePostFitCheck(job: PostFitCheckJob): Promise<void> {
 		});
 
 		await markBatchCompleted(batch.id);
+
+		// Live progress: reflect this batch's evaluated leads on the step row
+		// immediately; completePostFitStep writes the final values below.
+		await syncStepCounters(campaignId, "post_fit_check");
 
 		logger.info(
 			{

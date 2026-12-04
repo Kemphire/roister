@@ -6,6 +6,7 @@ import {
 	campaignSteps,
 	campaignStepsEnum,
 } from "@db/schema/campaign";
+import { leadStepResults, leadsTable } from "@db/schema/leads";
 import { and, eq, type SQL, sql } from "drizzle-orm";
 
 export const validStepKeys: readonly CampaignStepKey[] =
@@ -92,6 +93,57 @@ export async function markStepFailed(
 			status: "failed",
 			lastError: message,
 			updatedAt: new Date(),
+		})
+		.where(stepWhere(campaignId, stepKey));
+}
+
+/**
+ * Set the step's total once at fan-out time, so live progress has a stable
+ * denominator before the first batch reports. Guarded to only fill a still-zero
+ * total, making redelivered fan-outs idempotent.
+ */
+export async function setStepTotal(
+	campaignId: string,
+	stepKey: CampaignStepKey,
+	total: number,
+): Promise<void> {
+	if (total <= 0) return;
+	await db
+		.update(campaignSteps)
+		.set({ total, updatedAt: new Date() })
+		.where(and(stepWhere(campaignId, stepKey), eq(campaignSteps.total, 0)));
+}
+
+/**
+ * Live-sync the step's `processed` counter from lead_step_results after each
+ * batch completes, so the progress bar reflects in-flight work instead of only
+ * the completion-time snapshot written by markStepCompleted.
+ *
+ * Resync (not increment): the counter is re-derived from the per-lead result
+ * rows, so redelivered batches or a crash between markBatchCompleted and this
+ * sync can never double-count.
+ */
+export async function syncStepCounters(
+	campaignId: string,
+	stepKey: CampaignStepKey,
+): Promise<void> {
+	// title_fit has no single fan-out moment (its jobs are published per
+	// company_fit batch), so its denominator is resynced live: the eligible set
+	// is every lead with companyFit = true, which only grows until company_fit
+	// completes. The other steps get a stable total via setStepTotal at fan-out.
+	const totalPatch: { total?: SQL } =
+		stepKey === "title_fit"
+			? {
+					total: sql`(select count(*) from ${leadsTable} where ${leadsTable.campaignId} = ${campaignId} and ${leadsTable.companyFit} is true and ${leadsTable.deletedAt} is null)`,
+				}
+			: {};
+
+	await db
+		.update(campaignSteps)
+		.set({
+			processed: sql`(select count(*) from ${leadStepResults} where ${leadStepResults.campaignId} = ${campaignId} and ${leadStepResults.stepKey} = ${stepKey} and ${leadStepResults.processedAt} is not null)`,
+			updatedAt: new Date(),
+			...totalPatch,
 		})
 		.where(stepWhere(campaignId, stepKey));
 }

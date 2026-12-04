@@ -1,6 +1,7 @@
 import { publishPreprocessing } from "@server/lib/queue";
 import { env } from "../config";
 import { logger } from "../logger";
+import { ensureStep, setStepTotal } from "../repo/steps";
 import { completePreprocessingStep } from "./step-state";
 
 /**
@@ -34,6 +35,11 @@ export async function fanoutPreprocessing(
 			toRow: Math.min(fromRow + batchSize - 1, totalLeads),
 		});
 	}
+
+	// The step row must exist before the total lands on it; a fast batch could
+	// otherwise report progress against a missing row or a zero denominator.
+	await ensureStep(campaignId, "preprocessing");
+	await setStepTotal(campaignId, "preprocessing", totalLeads);
 
 	await Promise.all(
 		chunks.map((chunk) =>

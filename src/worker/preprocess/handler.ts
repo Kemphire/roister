@@ -21,6 +21,7 @@ import {
 	markBatchFailed,
 	markBatchProcessing,
 } from "../repo/batches";
+import { syncStepCounters } from "../repo/steps";
 import { cleanCompanyName, cleanPersonName } from "./rules/clean";
 import { findDuplicateEmails } from "./rules/duplicates";
 import { evaluateLead, type PreprocessEvaluation } from "./rules/pipeline";
@@ -209,6 +210,10 @@ export async function handlePreprocess(job: PreprocessJob): Promise<void> {
 		});
 
 		await markBatchCompleted(batch.id);
+
+		// Live progress: reflect this batch's evaluated leads on the step row
+		// immediately; completePreprocessingStep writes the final values below.
+		await syncStepCounters(campaignId, "preprocessing");
 
 		logger.info(
 			{
