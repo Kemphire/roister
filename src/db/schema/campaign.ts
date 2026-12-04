@@ -51,7 +51,8 @@ export const campaignsTable = pgTable("campaigns", {
 // "preprocessing" waits for "import"; "prompt_gen" waits for "icp_parse"
 // "company_fit" can only run once both "preprocessing" and "prompt_gen" are successful
 // "title_fit" after "company_fit", only on leads who passes company_fit
-// "post_fit_check" at end
+// "post_fit_check" after "title_fit": prunes leads failing the email rules
+// (personal provider / domain mismatch) among title_fit survivors
 //
 //                   ┌──────────────────┐
 //            ┌────▶│ import (csv)     │────▶ preprocessing  ──┐

@@ -42,6 +42,13 @@
       ],
       "maxDuration": 300,
       "memory": 1024
+    },
+    "app/api/queue/post-fit-check/route.ts": {
+      "experimentalTriggers": [
+        { "type": "queue/v2beta", "topic": "post-fit-check-process" }
+      ],
+      "maxDuration": 300,
+      "memory": 1024
     }
   }
 }

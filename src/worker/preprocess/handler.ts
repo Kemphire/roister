@@ -7,6 +7,7 @@ import {
 	leadsTable,
 } from "@db/schema/leads";
 import type { PreprocessJob } from "@server/lib/queue/types";
+import { normalizeEmail } from "@worker/rules/email";
 import { and, asc, eq, gte, inArray, isNull, lt, lte, sql } from "drizzle-orm";
 import { env } from "../config";
 import { triggerCompanyFit } from "../fit/fanout";
@@ -22,7 +23,6 @@ import {
 } from "../repo/batches";
 import { cleanCompanyName, cleanPersonName } from "./rules/clean";
 import { findDuplicateEmails } from "./rules/duplicates";
-import { normalizeEmail } from "./rules/email";
 import { evaluateLead, type PreprocessEvaluation } from "./rules/pipeline";
 import {
 	completePreprocessingStep,
@@ -137,11 +137,9 @@ export async function handlePreprocess(job: PreprocessJob): Promise<void> {
 		const survivors: Lead[] = [];
 		for (const lead of leads) {
 			const normalized = normalizeEmail(lead.email);
-			const companyWebsite =
-				lead.metadata?.extra?.company_website?.trim() || undefined;
 
 			const evaluation = evaluateLead(
-				{ email: lead.email, companyWebsite },
+				{ email: lead.email },
 				duplicateEmails.has(normalized) ? [normalized] : [],
 			);
 

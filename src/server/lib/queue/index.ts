@@ -7,6 +7,8 @@ import {
 	type IcpDocJob,
 	LEADS_CSV_TOPIC,
 	type LeadsCsvJob,
+	POST_FIT_CHECK_TOPIC,
+	type PostFitCheckJob,
 	PREPROCESS_TOPIC,
 	PROMPT_GEN_TOPIC,
 	type PreprocessJob,
@@ -94,6 +96,22 @@ export async function publishTitleFit(job: TitleFitJob) {
 			toRow: job.toRow,
 		},
 		"published title fit job",
+	);
+	return messageId;
+}
+
+export async function publishPostFitCheck(job: PostFitCheckJob) {
+	const { messageId } = await queue.send(POST_FIT_CHECK_TOPIC, job, {
+		idempotencyKey: `post-fit:${job.campaignId}:${job.fromRow}`,
+	});
+	logger.info(
+		{
+			messageId,
+			campaignId: job.campaignId,
+			fromRow: job.fromRow,
+			toRow: job.toRow,
+		},
+		"published post fit check job",
 	);
 	return messageId;
 }

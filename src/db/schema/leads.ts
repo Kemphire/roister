@@ -14,8 +14,9 @@ import {
 } from "drizzle-orm/pg-core";
 import { campaignPrompts, campaignStepsEnum, campaignsTable } from "./campaign";
 
-// "pruned" leads were dropped by preprocessing; "pending" leads are still in
-// the pipeline. Fit outcomes live in the boolean columns below, not here.
+// "pruned" leads were dropped by preprocessing or post_fit_check; "pending"
+// leads are still in the pipeline. Fit outcomes live in the boolean columns
+// below, not here.
 export type Status = "pending" | "pruned";
 
 export type LeadMetadata = {

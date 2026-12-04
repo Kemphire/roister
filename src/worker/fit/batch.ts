@@ -11,6 +11,7 @@ import { publishTitleFit } from "@server/lib/queue";
 import { and, asc, eq, gte, isNull, lte, sql } from "drizzle-orm";
 import { env } from "../config";
 import { logger } from "../logger";
+import { triggerPostFitCheck } from "../post-fit/fanout";
 import {
 	countUnfinishedBatches,
 	findOrCreateBatch,
@@ -83,12 +84,16 @@ export async function handleFitBatch(
 	});
 
 	// A completed batch never re-runs the model call. A completed company_fit
-	// batch still owes its title_fit chain publish (idempotent).
-	if (batch.status === "completed")
-		return void (
-			stepKey === "company_fit" &&
-			(await publishTitleFit({ campaignId, fromRow, toRow }))
-		);
+	// batch still owes its title_fit chain publish (idempotent); a completed
+	// title_fit batch still owes its post_fit_check trigger (idempotent).
+	if (batch.status === "completed") {
+		if (stepKey === "company_fit") {
+			await publishTitleFit({ campaignId, fromRow, toRow });
+		} else {
+			await triggerPostFitCheck(campaignId);
+		}
+		return;
+	}
 
 	try {
 		await markBatchProcessing(batch.id);
@@ -290,6 +295,11 @@ export async function handleFitBatch(
 					},
 					"fit step completed",
 				);
+
+				// title_fit done → run the email-rule prune over its survivors.
+				if (stepKey === "title_fit") {
+					await triggerPostFitCheck(campaignId);
+				}
 			}
 		}
 	} catch (error) {

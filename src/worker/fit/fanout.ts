@@ -5,6 +5,7 @@ import { publishCompanyFit } from "@server/lib/queue";
 import { and, eq, inArray, isNull, max } from "drizzle-orm";
 import { env } from "../config";
 import { logger } from "../logger";
+import { triggerPostFitCheck } from "../post-fit/fanout";
 import { countFitEligibleLeads } from "../repo/fit";
 import { ensureStep, markStepCompleted } from "../repo/steps";
 
@@ -64,6 +65,9 @@ export async function triggerCompanyFit(campaignId: string): Promise<void> {
 			dropped: 0,
 		});
 		logger.info({ campaignId, total }, "no eligible leads for company fit");
+		// Both fit steps are now completed; run the email-rule prune (no-op
+		// here, but it must complete post_fit_check so it doesn't hang pending).
+		await triggerPostFitCheck(campaignId);
 		return;
 	}
 

@@ -35,6 +35,12 @@ export type TitleFitJob = {
 	toRow: number;
 };
 
+export type PostFitCheckJob = {
+	campaignId: string;
+	fromRow: number;
+	toRow: number;
+};
+
 export const ICP_DOC_TOPIC = "icp-doc-process";
 
 export const LEADS_CSV_TOPIC = "leads-csv-process";
@@ -46,3 +52,5 @@ export const PREPROCESS_TOPIC = "preprocess-lead-process";
 export const COMPANY_FIT_TOPIC = "company-fit-process";
 
 export const TITLE_FIT_TOPIC = "title-fit-process";
+
+export const POST_FIT_CHECK_TOPIC = "post-fit-check-process";

@@ -1,4 +1,4 @@
-import { normalizeEmail } from "./email";
+import { normalizeEmail } from "@worker/rules/email";
 
 export type DuplicateLikeLead = { rowNum: number; email: string };
 
