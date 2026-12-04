@@ -1,4 +1,4 @@
-import { type FitCheckLead, runFitCheck } from "@ai/fit-check";
+import { type FitCheckLead, runFitCheckWithRateLimit } from "@ai/fit-check";
 import { db } from "@db";
 import {
 	type CampaignStep,
@@ -139,9 +139,13 @@ export async function handleFitBatch(
 			extra: lead.metadata?.extra,
 		}));
 
-		const result = await runFitCheck({
+		const result = await runFitCheckWithRateLimit({
 			prompt: prompt.content,
 			leads: fitLeads,
+			limits: {
+				tpmLimit: env.fitCheckTpmLimit,
+				rpmLimit: env.fitCheckRpmLimit,
+			},
 		});
 
 		const now = new Date();
