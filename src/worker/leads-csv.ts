@@ -6,7 +6,7 @@ import {
 } from "./leads/doc-state";
 import { recordLeadCsvFailure } from "./leads/failure";
 import { inspectLeadCsvHeader } from "./leads/inspect";
-import { promoteLeadCsv } from "./leads/promote";
+import { type PromotedLeadCsv, promoteLeadCsv } from "./leads/promote";
 import {
 	getExistingImportCounts,
 	importLeadRows,
@@ -94,8 +94,14 @@ export async function handleLeadsCsv(job: LeadsCsvJob): Promise<void> {
 		// case skip re-importing and reuse the counts derived from the DB.
 		const existingCounts = await getExistingImportCounts(campaignId);
 
+		const source = job.fileKey || doc.fileKey;
+		if (!source) {
+			throw new Error(`lead doc ${doc.id} has no file key to promote`);
+		}
+
 		let counts: RowCounts;
 		let droppedReasons: Record<string, number> | undefined;
+		let final: PromotedLeadCsv;
 
 		if (existingCounts) {
 			counts = existingCounts;
@@ -103,22 +109,26 @@ export async function handleLeadsCsv(job: LeadsCsvJob): Promise<void> {
 				{ leadDocId: doc.id, campaignId },
 				"leads already imported, skipping re-import",
 			);
+			final = await promoteLeadCsv({
+				campaignId,
+				leadDocId: doc.id,
+				sourceKey: source,
+			});
 		} else {
-			const imported = await importLeadRows({ campaignId, fileUrl });
+			// Promote (blob rename) runs concurrently with the row inserts:
+			// importLeadRows kicks it off once classification is done and
+			// awaits it after the insert transaction commits.
+			const imported = await importLeadRows({
+				campaignId,
+				fileUrl,
+				startPromote: () =>
+					promoteLeadCsv({ campaignId, leadDocId: doc.id, sourceKey: source }),
+			});
 			counts = imported.counts;
 			droppedReasons = imported.droppedReasons;
+			// biome-ignore lint/style/noNonNullAssertion: startPromote was passed, so importLeadRows always resolves promoted
+			final = imported.promoted!;
 		}
-
-		const source = job.fileKey || doc.fileKey;
-		if (!source) {
-			throw new Error(`lead doc ${doc.id} has no file key to promote`);
-		}
-
-		const final = await promoteLeadCsv({
-			campaignId,
-			leadDocId: doc.id,
-			sourceKey: source,
-		});
 
 		await markLeadDocParsed({
 			id: doc.id,

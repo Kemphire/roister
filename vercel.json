@@ -13,7 +13,7 @@
         { "type": "queue/v2beta", "topic": "leads-csv-process" }
       ],
       "maxDuration": 300,
-      "memory": 1024
+      "memory": 2048
     },
     "app/api/queue/prompt-gen/route.ts": {
       "experimentalTriggers": [

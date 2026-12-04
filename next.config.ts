@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
 		"unpdf",
 		"csv-parse",
 		"argon2",
+		"nodejs-polars",
 	],
 };
 
